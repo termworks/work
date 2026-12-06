@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1] - 2026-12-06
+
+### <!-- 7 -->⚙️ Miscellaneous Tasks
+
+- Drop github nix-cache, built by muros
+- Build releases on build.bresilla.com
+
 ## [0.12.0] - 2026-12-06
 
 ### <!-- 0 -->⛰️  Features
