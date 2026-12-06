@@ -3,7 +3,7 @@ package main
 import "core:fmt"
 import "core:os"
 
-VERSION :: "0.12.0"
+VERSION :: "0.12.1"
 
 greeting :: proc() -> string {
 	return "hello from {{kebab_name}}"
