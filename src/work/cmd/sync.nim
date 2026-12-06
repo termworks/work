@@ -106,7 +106,7 @@ proc handleSync*(argsIn: seq[string]) =
     let doDelete = popFlag(args, ["--delete"])
     let excludes = popValues(args, ["--exclude"])
     rejectUnknownOptions(args)
-    requireArgs(args, 1, "work sync add NAME [options]")
+    requireArgs(args, 1, "work rsync add NAME [options]")
     let name = args[0]
     if name.len == 0:
       die("sync target name is required", 2)
@@ -161,7 +161,7 @@ proc handleSync*(argsIn: seq[string]) =
   of "info", "i", "show":
     let asJson = popFlag(args, ["--json"])
     rejectUnknownOptions(args)
-    requireArgs(args, 1, "work sync info NAME")
+    requireArgs(args, 1, "work rsync info NAME")
     let name = args[0]
     let idx = findSync(syncs, name)
     if idx < 0:
@@ -194,7 +194,7 @@ proc handleSync*(argsIn: seq[string]) =
     let deleteOverride = popFlag(args, ["--delete"])
     let directionOverride = popValue(args, ["--direction"])
     rejectUnknownOptions(args)
-    requireArgs(args, 1, "work sync run NAME [--dry-run]")
+    requireArgs(args, 1, "work rsync run NAME [--dry-run]")
     let name = args[0]
     let idx = findSync(syncs, name)
     if idx < 0:
@@ -238,7 +238,8 @@ proc handleSync*(argsIn: seq[string]) =
     echo "  remote: " & target
     if findExe("rsync").len == 0:
       die("rsync is required on PATH")
-    let sshCmd = "ssh " & sshOptionArgs(machine, host).join(" ")
+    let sshCmd = "ssh " & sshOptionArgs(machine, host).mapIt(quoteShell(
+        it)).join(" ")
     # Trailing slash on the source = mirror contents into the destination.
     let src = if direction == "push": localRoot else: target
     let dst = if direction == "push": target else: localRoot
@@ -261,7 +262,7 @@ proc handleSync*(argsIn: seq[string]) =
     let noDelete = popFlag(args, ["--no-delete"])
     let excludes = popValues(args, ["--exclude"])
     rejectUnknownOptions(args)
-    requireArgs(args, 1, "work sync set NAME [options]")
+    requireArgs(args, 1, "work rsync set NAME [options]")
     let name = args[0]
     let idx = findSync(syncs, name)
     if idx < 0:
@@ -286,7 +287,7 @@ proc handleSync*(argsIn: seq[string]) =
     echo "Sync target '" & name & "' updated"
   of "rename", "mv":
     rejectUnknownOptions(args)
-    requireArgs(args, 2, "work sync rename OLD NEW")
+    requireArgs(args, 2, "work rsync rename OLD NEW")
     let oldName = args[0]
     let newName = args[1]
     if syncs.anyIt(it.name == newName):
@@ -300,7 +301,7 @@ proc handleSync*(argsIn: seq[string]) =
     echo "Renamed '" & oldName & "' to '" & newName & "'"
   of "remove", "rm", "delete", "del":
     rejectUnknownOptions(args)
-    requireArgs(args, 1, "work sync remove NAME")
+    requireArgs(args, 1, "work rsync remove NAME")
     let name = args[0]
     let before = syncs.len
     syncs = syncs.filterIt(it.name != name)
@@ -309,4 +310,4 @@ proc handleSync*(argsIn: seq[string]) =
     writeSyncs(path, syncs)
     echo "Sync target '" & name & "' removed"
   else:
-    die("Unknown sync command: " & command, 2)
+    die("Unknown rsync command: " & command, 2)

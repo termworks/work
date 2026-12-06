@@ -7,6 +7,8 @@ import ./util
 proc popFlag*(args: var seq[string]; names: openArray[string]): bool =
   var i = 0
   while i < args.len:
+    if args[i] == "--":
+      break
     for name in names:
       if args[i] == name:
         args.delete(i)
@@ -17,6 +19,8 @@ proc popValue*(args: var seq[string]; names: openArray[string];
     defaultValue = ""): string =
   var i = 0
   while i < args.len:
+    if args[i] == "--":
+      break
     for name in names:
       if args[i] == name:
         if i + 1 >= args.len:

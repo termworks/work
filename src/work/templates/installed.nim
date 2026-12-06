@@ -23,6 +23,7 @@ type
     tsUnmanaged ## not installed by work; nothing to check
     tsOk        ## the code hashes to what was agreed
     tsChanged   ## the code changed since it was agreed
+    tsMissing   ## recorded as installed, but files are gone
 
 proc installedRoot*(): string =
   ## Where installed templates live. The highest-priority root already, so an installed template
@@ -86,5 +87,5 @@ proc trustOf*(entries: seq[InstalledTemplate]; name, dir: string): TrustState =
   if idx < 0:
     return tsUnmanaged
   if not dirExists(dir):
-    return tsChanged
+    return tsMissing
   if hashTemplate(dir) == entries[idx].hash: tsOk else: tsChanged

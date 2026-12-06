@@ -7,6 +7,7 @@ import ../jsonfmt
 import ../storage
 import ../store/machines
 import ../store/projects
+import ../store/syncs
 import ../store/templates
 import ../types
 import ../util
@@ -63,10 +64,21 @@ proc handleDataBackup(argsIn: seq[string]) =
   else:
     die("Unknown backup command: " & command, 2)
 
+proc syncJson(s: SyncTarget): string =
+  "{\"name\": " & jsonString(s.name) & ", \"project\": " &
+      jsonString(s.project) & ", \"machine\": " & jsonString(s.machine) &
+      ", \"interface\": " & jsonString(s.iface) & ", \"remote_path\": " &
+      jsonString(s.remotePath) & ", \"direction\": " & jsonString(s.direction) &
+      ", \"delete\": " & (if s.delete: "true" else: "false") &
+      ", \"exclude\": " & jsonStringArray(s.exclude) &
+      ", \"created_at\": " & jsonString(s.createdAt) &
+      ", \"updated_at\": " & jsonString(s.updatedAt) & "}"
+
 proc allDataJson(): string =
   let projects = parseProjects(ensureProjectsFile())
   let machines = parseMachines(ensureMachinesFile())
   let templates = parseTemplates(ensureTemplatesFile())
+  let syncs = parseSyncs(ensureSyncsFile())
 
   proc arrayJson[T](items: seq[T]; render: proc(item: T): string): string =
     result = "["
@@ -78,7 +90,8 @@ proc allDataJson(): string =
 
   "{\"projects\": " & arrayJson(projects, projectJson) & ", \"machines\": " &
       arrayJson(machines, machineJson) & ", \"templates\": " &
-      arrayJson(templates, templateJson) & "}"
+      arrayJson(templates, templateJson) & ", \"syncs\": " &
+      arrayJson(syncs, syncJson) & "}"
 
 proc handleDataExport(argsIn: seq[string]) =
   var args = argsIn
@@ -127,6 +140,13 @@ proc mergeImport(path: string) =
       templates.add(item)
   writeTemplates(ensureTemplatesFile(), templates)
 
+  if fileExists(path / "syncs.toml"):
+    var syncs = parseSyncs(ensureSyncsFile())
+    for item in parseSyncs(path / "syncs.toml"):
+      if not syncs.anyIt(it.name == item.name):
+        syncs.add(item)
+    writeSyncs(ensureSyncsFile(), syncs)
+
 proc handleDataImport(argsIn: seq[string]) =
   var args = argsIn
   let force = popFlag(args, ["--force"])
@@ -147,12 +167,15 @@ proc handleDataImport(argsIn: seq[string]) =
 
 proc handleData*(argsIn: seq[string]) =
   var args = argsIn
-  if args.len == 0 or popFlag(args, ["-h", "--help"]):
+  if args.len == 0 or args[0] in ["-h", "--help"]:
     showDataHelp()
     return
 
   let command = args[0]
   args.delete(0)
+  if command notin ["backup", "bk", "backups"] and popFlag(args, ["-h", "--help"]):
+    showDataHelp()
+    return
   case command
   of "backup", "bk", "backups":
     handleDataBackup(args)

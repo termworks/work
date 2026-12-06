@@ -2,6 +2,7 @@
 
 import std/[md5, os, tables]
 
+import ../cliargs
 import ../storage
 import ../env/runtime
 import ../util
@@ -135,6 +136,7 @@ __work_env_hook() {
   return $__ret
 }
 if [ -n "${BASH_VERSION:-}" ]; then
+  export WORK_ENV_ACTIVE=1
   case " $PROMPT_COMMAND " in
     *"__work_env_hook"*) ;;
     *) PROMPT_COMMAND="__work_env_hook${PROMPT_COMMAND:+; $PROMPT_COMMAND}" ;;
@@ -151,12 +153,14 @@ __work_env_hook() {
   return $__ret
 }
 if [ -n "${ZSH_VERSION:-}" ]; then
+  export WORK_ENV_ACTIVE=1
   chpwd_functions=(__work_env_hook ${chpwd_functions[@]})
   precmd_functions=(__work_env_hook ${precmd_functions[@]})
 fi
 """
   of "fish":
     echo """
+set -gx WORK_ENV_ACTIVE 1
 function __work_env_hook --on-variable PWD
     set -l __work_out (""" & bin & """ env export fish 2>/dev/null)
     if test -n "$__work_out"
@@ -190,22 +194,12 @@ Commands:
 
 proc handleEnv*(argsIn: seq[string]) =
   var args = argsIn
-
-  proc popFlag(a: var seq[string]; names: openArray[string]): bool =
-    var i = 0
-    while i < a.len:
-      for name in names:
-        if a[i] == name:
-          a.delete(i)
-          return true
-      inc i
-    false
-
   if args.len == 0 or popFlag(args, ["-h", "--help"]):
     showEnvHelp()
     return
   let cmd = args[0]
   args.delete(0)
+  rejectUnknownOptions(args)
   case cmd
   of "dump":
     quit(cmdDump())

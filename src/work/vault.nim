@@ -460,7 +460,13 @@ proc saveTaskVault(pname: string; dataIn: JsonNode; num = 0): JsonNode =
           t["done_at"] = %""
     if data.hasKey("priority"): t["priority"] = %data["priority"].getInt(1)
     if data.hasKey("due"): t["due"] = %data["due"].getStr().strip()
-    if data.hasKey("issue"): t["issue"] = %data["issue"].getInt(0)
+    if data.hasKey("issue"):
+      let issueVal =
+        if data["issue"].kind == JInt: data["issue"].getInt(0)
+        else:
+          try: parseInt(data["issue"].getStr().strip())
+          except ValueError: 0
+      t["issue"] = %issueVal
     if data.hasKey("plan"):
       let pn =
         if data["plan"].kind == JInt: data["plan"].getInt()
@@ -476,6 +482,20 @@ proc saveTaskVault(pname: string; dataIn: JsonNode; num = 0): JsonNode =
     if refreshed["number"].getInt() == targetNum:
       return refreshed
   t
+
+proc planWithCounts(pname: string; plan: JsonNode;
+    includeTasks = false): JsonNode =
+  result = copy(plan)
+  let ptasks = readTasks(pname, planFilter = $plan["number"].getInt())
+  var done = 0
+  for t in ptasks:
+    if t["state"].getStr() == "done": inc done
+  result["total"] = %ptasks.len
+  result["done"] = %done
+  if includeTasks:
+    result["tasks"] = newJArray()
+    for t in ptasks:
+      result["tasks"].add(t)
 
 proc savePlanVault(pname: string; data: JsonNode; num = 0): JsonNode =
   if readProject(pname) == nil:
@@ -511,7 +531,7 @@ proc savePlanVault(pname: string; data: JsonNode; num = 0): JsonNode =
   l["updated"] = %ts
   writeFile(dir / ($targetNum & ".md"), formatPlanMd(l))
   vaultCommit("plan(" & pname & "):#" & $targetNum)
-  l
+  planWithCounts(pname, l)
 
 # --- Bundles (skills, agents, rules, templates, docs) -------------------------------------
 
@@ -881,7 +901,10 @@ proc vaultApi*(pathWithQuery: string; meth = "GET";
       if meth == "POST":
         return saveTaskVault(pname, body)
     if rest.len == 2 and rest[0] == "tasks":
-      let num = parseInt(rest[1])
+      let num =
+        try: parseInt(rest[1])
+        except ValueError: raise newException(VaultError,
+            "invalid task number: " & rest[1])
       if meth == "GET":
         for t in readTasks(pname):
           if t["number"].getInt() == num:
@@ -900,27 +923,19 @@ proc vaultApi*(pathWithQuery: string; meth = "GET";
       if meth == "GET":
         var arr = newJArray()
         for l in readPlans(pname):
-          var item = copy(l)
-          let ptasks = readTasks(pname, planFilter = $l["number"].getInt())
-          var done = 0
-          for t in ptasks:
-            if t["state"].getStr() == "done": inc done
-          item["total"] = %ptasks.len
-          item["done"] = %done
-          arr.add(item)
+          arr.add(planWithCounts(pname, l))
         return arr
       if meth == "POST":
         return savePlanVault(pname, body)
     if rest.len == 2 and rest[0] == "plans":
-      let num = parseInt(rest[1])
+      let num =
+        try: parseInt(rest[1])
+        except ValueError: raise newException(VaultError,
+            "invalid plan number: " & rest[1])
       if meth == "GET":
         for l in readPlans(pname):
           if l["number"].getInt() == num:
-            var item = copy(l)
-            item["tasks"] = newJArray()
-            for t in readTasks(pname, planFilter = $num):
-              item["tasks"].add(t)
-            return item
+            return planWithCounts(pname, l, includeTasks = true)
         raise newException(VaultError, "no such plan #" & $num)
       if meth in ["PATCH", "PUT"]:
         return savePlanVault(pname, body, num)

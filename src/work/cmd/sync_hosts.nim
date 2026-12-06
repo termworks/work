@@ -5,7 +5,7 @@
 ## exists because once the registry knows which machine a project is on, "put this one over there"
 ## is a question work can already answer the hard parts of -- which machine, which path, which key.
 
-import std/[os, strutils]
+import std/[os, sequtils, strutils]
 
 import ../cliargs
 import ../projects/locate
@@ -33,9 +33,8 @@ proc machineNamed(machines: seq[Machine]; name: string): Machine =
   die("Machine '" & name & "' not found", 2)
 
 proc sshFor(endpoint: Endpoint): string =
-  ## rsync's `--rsh`, built from the same options every other ssh in work uses, so a transfer shares
-  ## the ControlMaster socket instead of opening a second connection.
-  "ssh " & sshOptionArgs(endpoint.machine, endpoint.host).join(" ")
+  "ssh " & sshOptionArgs(endpoint.machine, endpoint.host).mapIt(quoteShell(
+      it)).join(" ")
 
 proc rsyncPath(endpoint: Endpoint; trailing: bool): string =
   var path = endpoint.path
@@ -156,10 +155,10 @@ proc direct(source, destination: Endpoint; excludes: seq[string];
   echo paint("direct", "33") & "  " & source.label & " -> " &
       destination.label & "  (run on " & source.machine.name & ")"
   if dryRun:
-    echo "  " & argv.join(" ")
+    echo "  " & argv.mapIt(quoteShell(it)).join(" ")
     return true
   let results = runOn(@[RemoteTarget(machine: source.machine,
-      host: source.host)], argv.join(" "), 0)
+      host: source.host)], argv.mapIt(quoteShell(it)).join(" "), 0)
   for r in results:
     for line in r.output.strip().splitLines():
       if line.strip().len > 0:
@@ -203,7 +202,7 @@ proc handleSyncProject*(argsIn: seq[string]) =
   let excludes = popValues(args, ["--exclude"])
   rejectUnknownOptions(args)
   requireArgs(args, 2,
-      "work sync project SOURCE DEST [--to PATH] [--delete] [--dry-run]")
+      "work rsync project SOURCE DEST [--to PATH] [--delete] [--dry-run]")
 
   let projects = parseProjects(ensureProjectsFile())
   let machines = parseMachines(ensureMachinesFile())

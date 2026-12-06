@@ -12,8 +12,8 @@ import ../store/projects
 import ../ui
 import ../util
 
-proc currentProject*(args: var seq[string]): string =
-  result = popValue(args, ["-P", "--project"])
+proc currentProject*(args: var seq[string]; explicit = ""): string =
+  result = popValue(args, ["-P", "--project"], explicit)
   if result.len > 0:
     return
   result = getEnv("WORK_PROJECT")
@@ -162,7 +162,7 @@ proc showTask(project: string; task: JsonNode) =
   echo ""
   echo facts([
     ("state", state),
-    ("priority", ["low", "normal", "high"][task["priority"].getInt(1)]),
+    ("priority", ["low", "normal", "high"][clamp(task["priority"].getInt(1), 0, 2)]),
     ("plan", task{"plan_title"}.getStr()),
     ("due", if due.len > 0: due & "  " & dueNote(due, state) else: ""),
     ("opened", ago(task["created"].getStr())),
@@ -179,17 +179,18 @@ proc handleTodo*(argsIn: seq[string]) =
   if popFlag(args, ["-h", "--help"]):
     showTodoHelp()
     return
-  let every = popFlag(args, ["-a", "--all"])
-  let showDone = popFlag(args, ["--done"])
-  let onlyDoing = popFlag(args, ["--doing"])
-  let plan = popValue(args, ["--plan"])
+  let explicitProject = popValue(args, ["-P", "--project"])
   let command = if args.len == 0 or args[0].startsWith("-"): "list" else: args[0]
   if args.len > 0 and not args[0].startsWith("-"):
     args.delete(0)
-  let only = if onlyDoing: "doing" else: ""
   try:
     case command
     of "list", "ls", "l":
+      let every = popFlag(args, ["-a", "--all"])
+      let showDone = popFlag(args, ["--done"])
+      let onlyDoing = popFlag(args, ["--doing"])
+      let plan = popValue(args, ["--plan"])
+      let only = if onlyDoing: "doing" else: ""
       if every:
         rejectUnknownOptions(args)
         var byProject = initOrderedTable[string, JsonNode]()
@@ -212,20 +213,20 @@ proc handleTodo*(argsIn: seq[string]) =
         if shown == 0:
           echo "  " & mute("nothing to do anywhere")
       else:
-        let project = currentProject(args)
+        let project = currentProject(args, explicitProject)
         rejectUnknownOptions(args)
         let tasks = projectTasks(project)
         echo heading(project, counts(tasks))
         printTasks(tasks, showDone = showDone, plan = plan, only = only)
     of "add", "a", "new":
-      let project = currentProject(args)
+      let project = currentProject(args, explicitProject)
       rejectUnknownOptions(args)
       requireArgs(args, 1, "work todo add TEXT...")
       let task = addTask(project, args.join(" "))
       success("Added to " & accent(project))
       echo taskLine(task)
     of "start", "doing", "stop", "done", "finish", "close", "reopen", "open":
-      let project = currentProject(args)
+      let project = currentProject(args, explicitProject)
       rejectUnknownOptions(args)
       requireArgs(args, 1, "work todo " & command & " N")
       let state = case command
@@ -235,12 +236,12 @@ proc handleTodo*(argsIn: seq[string]) =
       for value in args:
         echo taskLine(changeTask(project, number(value), %*{"state": state}))
     of "show", "info", "i":
-      let project = currentProject(args)
+      let project = currentProject(args, explicitProject)
       rejectUnknownOptions(args)
       requireArgs(args, 1, "work todo show N")
       showTask(project, getTask(project, number(args[0])))
     of "note", "notes":
-      let project = currentProject(args)
+      let project = currentProject(args, explicitProject)
       rejectUnknownOptions(args)
       requireArgs(args, 1, "work todo note N")
       let task = getTask(project, number(args[0]))
@@ -251,7 +252,7 @@ proc handleTodo*(argsIn: seq[string]) =
         discard changeTask(project, number(args[0]), %*{"notes": notes})
         success("Notes of #" & args[0] & " saved")
     of "edit", "set":
-      let project = currentProject(args)
+      let project = currentProject(args, explicitProject)
       var fields = newJObject()
       let title = popValue(args, ["--title"])
       let notes = popValue(args, ["--notes"])
@@ -272,7 +273,7 @@ proc handleTodo*(argsIn: seq[string]) =
         die("Nothing to change", 2)
       echo taskLine(changeTask(project, number(args[0]), fields))
     of "import":
-      let project = currentProject(args)
+      let project = currentProject(args, explicitProject)
       rejectUnknownOptions(args)
       let made = api("/projects/" & enc(project) & "/import-issues", "POST",
           newJObject())["imported"]
@@ -281,7 +282,7 @@ proc handleTodo*(argsIn: seq[string]) =
       else:
         success($made.len & " issues of " & accent(project) & " are tasks now")
     of "rm", "remove", "delete", "del":
-      let project = currentProject(args)
+      let project = currentProject(args, explicitProject)
       rejectUnknownOptions(args)
       requireArgs(args, 1, "work todo rm N")
       for value in args:
@@ -312,8 +313,8 @@ Tasks join a plan with `work todo add fix it +PLAN` (a plan's number or one-word
 """
 
 proc planLine(plan: JsonNode): string =
-  let total = plan["total"].getInt()
-  let done = plan["done"].getInt()
+  let total = plan{"total"}.getInt(0)
+  let done = plan{"done"}.getInt(0)
   let state = plan["state"].getStr()
   "  " & stateMark(state) & " " & mute(padLeft("#" & $plan["number"].getInt(),
       4)) & "  " &
@@ -326,11 +327,12 @@ proc handlePlan*(argsIn: seq[string]) =
   if popFlag(args, ["-h", "--help"]):
     showPlanHelp()
     return
+  let explicitProject = popValue(args, ["-P", "--project"])
   let command = if args.len == 0 or args[0].startsWith("-"): "list" else: args[0]
   if args.len > 0 and not args[0].startsWith("-"):
     args.delete(0)
   try:
-    let project = currentProject(args)
+    let project = currentProject(args, explicitProject)
     case command
     of "list", "ls", "l":
       rejectUnknownOptions(args)

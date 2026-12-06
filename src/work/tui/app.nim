@@ -4,8 +4,10 @@ import std/[os, strutils]
 
 import boba
 
+import ../cliargs
 import ../dashboard
 import ../types
+import ../util
 import ./commands
 import ./forms
 import ./model
@@ -378,10 +380,15 @@ method update(m: WorkApp; msg: Msg): (Model, Cmd) =
         let row = selectedRow(m.data, m.state)
         let command = deleteCommand(section, row)
         if command.len > 0:
+          let itemLabel =
+            if section.title in ["Projects", "Docs"] and row.len >= 2: row[1]
+            elif section.title == "Tasks" and row.len >= 3: "#" & row[1] & " " &
+                row[2]
+            else: row[0]
           m.deleteCommandText = command
-          m.deleteItemName = row[0]
+          m.deleteItemName = itemLabel
           m.showPrompt(promptDeleteConfirm, "Delete " & section.title &
-              " item", "type yes to delete " & row[0])
+              " item", "type yes to delete " & itemLabel)
 
   clampViewport(m.state, m.data, m.height)
   (Model(m), nil)
@@ -403,19 +410,25 @@ method view(m: WorkApp): View =
   result.altScreen = true
   result.windowTitle = "work"
 
-proc runTui*(args: seq[string] = @[]) =
-  if hasFlag(args, ["-h", "--help"]):
+proc runTui*(argsIn: seq[string] = @[]) =
+  var args = argsIn
+  if popFlag(args, ["-h", "--help"]):
     tuiHelp()
     return
 
-  let nonInteractiveCommand = valueAfter(args, ["--command", "--exec"])
+  let nonInteractiveCommand = popValue(args, ["--command", "--exec"])
+  let snapshot = popFlag(args, ["--snapshot"])
+  rejectUnknownOptions(args)
+  if args.len > 0:
+    die("Unknown tui argument: " & args[0], 2)
+
   if nonInteractiveCommand.len > 0:
     let res = runCliCommand(nonInteractiveCommand)
     stdout.write(res.output)
     quit(res.code)
 
   let data = loadDashboardData()
-  if hasFlag(args, ["--snapshot"]):
+  if snapshot:
     stdout.write(renderSnapshot(data))
     return
 

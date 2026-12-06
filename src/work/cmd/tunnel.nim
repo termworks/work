@@ -187,7 +187,11 @@ proc handleTunnel*(argsIn: seq[string]) =
         host.ip else: host.ip)
     if foreground:
       echo shellDisplay("ssh", argv)
-      quit(execCmd("ssh " & argv.join(" ")))
+      let procFg = startProcess("ssh", args = argv,
+          options = {poUsePath, poParentStreams})
+      let code = procFg.waitForExit()
+      procFg.close()
+      quit(code)
     createDir(parentDir(pidFile(tunnel.name)))
     let process = startProcess("ssh", args = argv, options = {poUsePath})
     writeFile(pidFile(tunnel.name), $process.processID)

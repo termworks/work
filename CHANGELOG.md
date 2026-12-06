@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.12.0] - 2026-12-06
+
+### <!-- 0 -->⛰️  Features
+
+- 4-pillar hierarchy and pure git vault
+- Install from git with tree picker
+
+### <!-- 1 -->🐛 Bug Fixes
+
+- Template healing, cli help, and vault bugs
+- Show only skills folder in picker
+
+### <!-- 3 -->📚 Documentation
+
+- Readme covers server, agents and skills
+
 ## [0.11.0] - 2026-11-29
 
 ### <!-- 0 -->⛰️  Features

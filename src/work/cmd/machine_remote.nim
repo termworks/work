@@ -112,29 +112,41 @@ proc handleFacts*(argsIn: seq[string]) =
   printFacts(shown, raw, asJson)
 
 proc transfer(argsIn: seq[string]; push: bool) =
-  ## `push` and `pull` are the same rsync with the two paths the other way round, so they are one
-  ## proc: two copies would drift in exactly the option that matters.
   var args = argsIn
   let dryRun = popFlag(args, ["--dry-run", "-n"])
+  let all = if push: popFlag(args, ["-a", "--all"]) else: false
+  let tags = if push: popValues(args, ["--tag", "--tags"]) else: @[]
+  rejectUnknownOptions(args)
   let usage =
-    if push: "work machine push SOURCE... NAME:DEST [--all] [--tag TAG]"
+    if push: "work machine push SOURCE... NAME:DEST | --all|--tag TAG SOURCE... :DEST"
     else: "work machine pull NAME:SOURCE DEST"
   requireArgs(args, 2, usage)
 
-  # The remote side is the one carrying a colon, which is also how scp and rsync read a path -- so
-  # the argument order is the one people already have in their fingers.
   let remoteArg = if push: args[^1] else: args[0]
   let colon = remoteArg.find(':')
-  if colon <= 0:
-    die("Name the machine and the path as NAME:/path", 2)
-  let machineName = remoteArg[0 ..< colon]
-  let remotePath = remoteArg[colon + 1 .. ^1]
+  var machineName = ""
+  var remotePath = ""
+  if all or tags.len > 0:
+    if colon >= 0:
+      machineName = remoteArg[0 ..< colon]
+      remotePath = remoteArg[colon + 1 .. ^1]
+    else:
+      remotePath = remoteArg
+    if remotePath.len == 0:
+      die("Destination path is required", 2)
+  else:
+    if colon <= 0:
+      die("Name the machine and the path as NAME:/path", 2)
+    machineName = remoteArg[0 ..< colon]
+    remotePath = remoteArg[colon + 1 .. ^1]
   let localPaths = if push: args[0 ..< args.high] else: @[args[1]]
 
-  var names = @[machineName]
-  var chosen = selectMachines(parseMachines(ensureMachinesFile()), names, @[], false)
+  let names = if machineName.len > 0: @[machineName] else: @[]
+  let chosen = selectMachines(parseMachines(ensureMachinesFile()), names, tags, all)
   if chosen.len == 0:
-    die("Machine '" & machineName & "' not found", 2)
+    if machineName.len > 0:
+      die("Machine '" & machineName & "' not found", 2)
+    die("No matching machines found", 2)
   if not push and chosen.len > 1:
     die("Pull takes one machine: two would write to the same place", 2)
 
@@ -147,9 +159,8 @@ proc transfer(argsIn: seq[string]; push: bool) =
       continue
     let user = if machine.username.len > 0: machine.username & "@" else: ""
     let remote = user & host.ip & ":" & remotePath
-    # rsync is told how to reach the machine with the same ssh options everything else uses, so the
-    # ControlMaster socket is shared and a transfer does not open a second connection.
-    let sshCommand = "ssh " & sshOptionArgs(machine, host).join(" ")
+    let sshCommand = "ssh " & sshOptionArgs(machine, host).mapIt(quoteShell(
+        it)).join(" ")
     var argv = @["-az", "--info=stats1", "-e", sshCommand]
     if dryRun:
       argv.add("--dry-run")

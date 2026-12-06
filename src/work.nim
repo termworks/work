@@ -9,7 +9,7 @@ when isMainModule:
     if args.len > 0:
       args.delete(0)
     tui.runTui(args)
-  elif args.len == 2 and args[0] == "help" and args[1] in ["tui", "ui", "dashboard"]:
+  elif args.len >= 2 and args[0] == "help" and args[1] in ["tui", "ui", "dashboard"]:
     tui.tuiHelp()
   else:
     app.main()

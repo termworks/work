@@ -20,7 +20,7 @@ Usage: work machine <COMMAND>
 
 Commands:
   add NAME IP[:PORT][:IFACE]... [--username USER] [--key KEY] [-J PROXY] [-A] [--tag TAG]
-  list [--raw]
+  list [--raw] [--json]
   info NAME
   set NAME [--username USER] [--key KEY] [-J PROXY] [-A|--no-forward-agent]
   rename OLD NEW
@@ -54,11 +54,14 @@ so connect/check/sync share one connection per machine+interface.
 
 proc handleMachine*(argsIn: seq[string]) =
   var args = argsIn
-  if args.len == 0 or popFlag(args, ["-h", "--help"]):
+  if args.len == 0 or args[0] in ["-h", "--help"]:
     showMachineHelp()
     return
   let command = args[0]
   args.delete(0)
+  if command notin ["tunnel", "tunnels"] and popFlag(args, ["-h", "--help"]):
+    showMachineHelp()
+    return
   let path = ensureMachinesFile()
   var machines = parseMachines(path)
 
@@ -151,6 +154,8 @@ proc handleMachine*(argsIn: seq[string]) =
         echo "Key: " & noneIfEmpty(machine.key)
         echo "ProxyJump: " & noneIfEmpty(machine.proxyJump)
         echo "ForwardAgent: " & (if machine.forwardAgent: "yes" else: "no")
+        echo "Tags: " & (if machine.tags.len ==
+            0: "None" else: machine.tags.join(", "))
         echo "Hosts:"
         if machine.hosts.len == 0:
           echo "  None"
@@ -274,7 +279,8 @@ proc handleMachine*(argsIn: seq[string]) =
       return
     echo "Connecting to " & name & " via " & host.iface & "..."
     try:
-      let process = startProcess("ssh", args = connectArgs, options = {poUsePath})
+      let process = startProcess("ssh", args = connectArgs,
+          options = {poUsePath, poParentStreams})
       let status = process.waitForExit()
       process.close()
       if status != 0:
@@ -318,14 +324,12 @@ proc handleMachine*(argsIn: seq[string]) =
     if args.len > 1:
       die("Usage: work machine ssh-config [NAME] [--write]", 2)
     if write:
-      # Written where ssh already looks, as its own file that work owns entirely, and pulled in by
-      # one Include line. Editing the user's config in place would mean parsing and rewriting
-      # something they wrote, and getting that wrong costs them every connection they have.
+      if args.len > 0:
+        die("`work machine ssh-config --write` regenerates all machines; omit NAME", 2)
       var text = "# Written by work — `work machine ssh-config --write` regenerates it.\n" &
           "# Do not edit: change the machine with `work machine set` instead.\n\n"
       for machine in machines:
-        if args.len == 0 or machine.name == args[0]:
-          text.add(sshConfigFor(machine))
+        text.add(sshConfigFor(machine))
       let sshDir = getHomeDir() / ".ssh"
       createDir(sshDir)
       let target = sshDir / "work.config"

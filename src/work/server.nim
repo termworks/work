@@ -381,10 +381,13 @@ proc linkSkills*(): tuple[linked, removed: int; skipped: seq[string]] =
         continue
       createSymlink(source, entry)
       inc result.linked
+    let oldWingRoot = parentDir(dataRoot()) / "wing" / "server" / "skills"
     for kind, path in walkDir(target):
       if kind in {pcLinkToDir, pcLinkToFile}:
         let points = expandSymlink(path)
-        if points.startsWith(root & DirSep) and extractFilename(path) notin names:
+        let ours = points.startsWith(root & DirSep) or
+            points.startsWith(oldWingRoot & DirSep)
+        if ours and extractFilename(path) notin names:
           removeFile(path)
           inc result.removed
 

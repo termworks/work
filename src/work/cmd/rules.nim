@@ -103,6 +103,7 @@ Usage: work rules <COMMAND>
   edit [global|PROJECT]       its AGENTS.md in $EDITOR, saved back
   push global|PROJECT FILE    a file of yours becomes those rules
   pull                        write them here (also done by the hourly sync)
+  list                        files written here by work rules pull
 
 The global rules go to every coding tool installed here (CLAUDE.md, AGENTS.md, GEMINI.md in
 each tool's folder). A project's rules go into its checkout as AGENTS.md, and only when the
@@ -116,19 +117,27 @@ proc handleRules*(argsIn: seq[string]) =
     showRulesHelp()
     return
   let quiet = popFlag(args, ["-q", "--quiet"])
+  let explicitProject = popValue(args, ["-p", "--project"])
   let command = if args.len == 0: "show" else: args[0]
   if args.len > 0:
     args.delete(0)
+  let afterProject = popValue(args, ["-p", "--project"], explicitProject)
   rejectUnknownOptions(args)
   try:
     case command
     of "show", "cat":
-      let name = if args.len > 0: args[0] else: "global"
+      let name =
+        if afterProject.len > 0: afterProject
+        elif args.len > 0: args[0]
+        else: "global"
       let rendered = api("/rules/" & enc(name) & "/render")
       echo rendered["content"].getStr()
     of "edit":
-      discard bundleCommand(RuleKind, "edit", @[if args.len > 0: args[
-          0] else: "global", "AGENTS.md"])
+      let name =
+        if afterProject.len > 0: afterProject
+        elif args.len > 0: args[0]
+        else: "global"
+      discard bundleCommand(RuleKind, "edit", @[name, "AGENTS.md"])
     of "push":
       requireArgs(args, 2, "work rules push global|PROJECT FILE")
       pushRules(args[0], args[1])

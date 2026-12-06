@@ -19,8 +19,8 @@ proc templateRoots*(): seq[string] =
   ## reproducible, and a test that has to see a known set, both want to name one directory and get
   ## exactly it.
   let fromEnv = getEnv("WORK_TEMPLATE_DIR")
-  if fromEnv.len > 0 and dirExists(fromEnv):
-    return @[fromEnv]
+  if fromEnv.len > 0:
+    return if dirExists(fromEnv): @[fromEnv] else: @[]
 
   let appDir = parentDir(getAppFilename())
   let candidates = @[

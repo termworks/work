@@ -56,8 +56,9 @@ The local registry:
   uninstall NAME
   remove NAME
 
-Python flavours:
-  nix (default), uv, pixi, micromamba
+Flavours:
+  python: nix (default), uv, pixi, micromamba
+  c/cpp:  xmake (default), cmake
 
 Project naming:
   A missing TARGET_PATH is created and its final component becomes the project name.
@@ -121,8 +122,10 @@ proc handleTemplate*(argsIn: seq[string]) =
           die("No folder for template '" & name &
               "'; name it: work template push " & name & " DIR", 2)
         let answer = pushTemplate(name, dir)
+        let hash = answer{"hash"}.getStr()
+        let shortHash = if hash.len >= 8: hash[0 ..< 8] else: hash
         success("Pushed " & accent(name) & mute("  from " & dir & " · " &
-            answer{"hash"}.getStr()[0 ..< 8]))
+            shortHash))
     except ServerError as error:
       die(error.msg)
   of "builtins", "builtin", "defaults":
@@ -282,7 +285,7 @@ proc handleTemplate*(argsIn: seq[string]) =
         echo "Template '" & name & "' tags updated"
         return
     die("Template '" & name & "' not found")
-  of "apply", "use", "create":
+  of "apply", "use":
     let projectName = popValue(args, ["-n", "--name"])
     let flavourArgsLen = args.len
     let flavour = popValue(args, ["--flavour", "--flavor"])
@@ -368,7 +371,7 @@ proc handleTemplate*(argsIn: seq[string]) =
     handleAllow(args)
   of "uninstall":
     handleRemoveInstalled(args)
-  of "remove", "rm", "delete", "del":
+  of "remove", "rm", "del":
     rejectUnknownOptions(args)
     requireArgs(args, 1, "work template remove NAME")
     let name = args[0]

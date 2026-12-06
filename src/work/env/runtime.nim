@@ -236,8 +236,9 @@ proc emitForShell*(shell: string; diff: EnvDiff): string =
     for k, v in diff.next.pairs():
       result.add("set -gx " & k & " " & shellQuote(v) & "\n")
   of "json":
-    proc jstr(s: string): string = "\"" & s.replace("\\", "\\\\").replace(
-        "\"", "\\\"") & "\""
+    proc jstr(s: string): string =
+      "\"" & s.replace("\\", "\\\\").replace("\"", "\\\"").replace(
+          "\n", "\\n").replace("\r", "\\r").replace("\t", "\\t") & "\""
     var ups: seq[string] = @[]
     var downs: seq[string] = @[]
     for k, v in diff.next.pairs():
@@ -265,9 +266,9 @@ proc runEnvrc*(envrcAbs: string, baseEnv: EnvMap): tuple[output: string; code: i
   env["WORK_STDLIB"] = stdlibPath()
 
   const script = r"""source "$WORK_STDLIB" >&2
-if [ -f "$HOME/.config/work/direnvrc" ]; then
+if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/work/direnvrc" ]; then
   # shellcheck disable=SC1090
-  source "$HOME/.config/work/direnvrc" >&2
+  source "${XDG_CONFIG_HOME:-$HOME/.config}/work/direnvrc" >&2
 fi
 cd "$WORK_ENVRC_DIR" || exit 1
 # shellcheck disable=SC1090

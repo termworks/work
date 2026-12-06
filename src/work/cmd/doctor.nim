@@ -18,6 +18,7 @@ import ../builtins/paths
 import ../builtins/registry
 import ../types
 import ../util
+import ../vault
 
 type
   Verdict = enum
@@ -140,7 +141,8 @@ proc envCheck(): Check =
   ## The direnv-style loader only does anything once the shell hook is installed, and nothing about
   ## a project that silently never loads says so.
   let shell = getEnv("SHELL").extractFilename()
-  if getEnv("WORK_ENV_ACTIVE").len > 0 or getEnv("__work_env_loaded").len > 0:
+  if getEnv("WORK_ENV_ACTIVE").len > 0 or getEnv("__work_env_loaded").len > 0 or
+      getEnv("WORK_DIFF").len > 0:
     return check("env hook", vOk, "loaded in this shell")
   check("env hook", vWarn, "not loaded in this shell",
       "add to your rc: eval \"$(work env hook " &
@@ -209,10 +211,7 @@ proc agentChecks(): seq[Check] =
 
 proc backendChecks(probe: bool): seq[Check] =
   let cfg = loadServer()
-  let vaultDir = dataRoot() / "vault"
-  if dirExists(vaultDir):
-    result.add(check("vault", vOk, vaultDir))
-  elif cfg.configured:
+  if cfg.configured:
     if probe:
       try:
         let found = cfg.request("GET", "/api/projects", timeout = 5)
@@ -223,6 +222,8 @@ proc backendChecks(probe: bool): seq[Check] =
     else:
       result.add(check("server", vOk, cfg.host,
           "work doctor --remote to probe"))
+  elif vaultConfigured():
+    result.add(check("vault", vOk, vaultRoot()))
   else:
     result.add(check("backend", vWarn, "no git vault or work server configured",
         "work init --git URL  or  work server login URL"))
