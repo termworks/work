@@ -36,8 +36,8 @@ proc taskSection(server: var string; problem: var string): DashboardSection =
     for t in tasks:
       if t["state"].getStr() == state:
         rows.add(@[t["project_name"].getStr(), $t["number"].getInt(), t["title"].getStr(), state,
-                   ["low", "normal", "high"][t["priority"].getInt(1)], t{
-                       "plan_title"}.getStr(),
+                   ["low", "normal", "high"][clamp(t["priority"].getInt(1), 0,
+                       2)], t{"plan_title"}.getStr(),
                    t{"due"}.getStr(), t["updated"].getStr()])
   result.rows = rows
 

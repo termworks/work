@@ -22,8 +22,9 @@ proc runCliCommand*(commandInput: string): CommandResult =
     return CommandResult(code: 1, output: "Empty command")
   if args[0] in ["tui", "ui", "dashboard"]:
     return CommandResult(code: 1, output: "Nested TUI commands are disabled inside the TUI")
-  if args.len >= 2 and args[0] in ["machine", "m", "machines", "host",
-      "hosts"] and args[1] in ["connect", "c", "ssh"]:
+  if args[0] in ["ssh", "connect", "go"] or (args.len >= 2 and args[0] in [
+      "machine", "m", "machines", "host", "hosts"] and args[1] in [
+      "connect", "c", "ssh"]):
     return CommandResult(code: 1, output: "Interactive ssh is disabled inside the TUI; run this from the normal CLI")
 
   try:
@@ -59,7 +60,11 @@ proc infoCommand*(section: DashboardSection; row: seq[string]): string =
     if row.len < 2: "" else: "doc show " & quoteShell(row[1]) & " --project " &
         quoteShell(row[0])
   of "Rules":
-    "rules show"
+    if row.len >= 1 and row[0] notin [".claude", ".codex", ".gemini",
+        "opencode", "muse"]:
+      "rules show " & quoteShell(row[0])
+    else:
+      "rules show"
   of "Sync", "Rsync":
     "rsync info " & quoteShell(row[0])
   else:

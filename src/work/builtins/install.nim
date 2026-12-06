@@ -129,7 +129,7 @@ proc installBuiltinTemplates*(path: string; templates: var seq[Template];
       updatedAt: stamp
     )
     if found >= 0:
-      if force:
+      if force or not dirExists(templates[found].path):
         templates[found].description = record.description
         templates[found].path = record.path
         templates[found].language = record.language
@@ -189,19 +189,29 @@ proc asTemplateRecord*(spec: TemplateSpec; path: string): Template =
   )
 
 proc allTemplates*(registry: seq[Template]): seq[Template] =
-  ## Every template you can actually use: the registry, plus everything the template tree declares
-  ## and the registry has not heard of.
-  ##
-  ## The registry is a snapshot taken when `work init` or `template builtins install` last ran, and
-  ## nothing re-takes it -- so a template added to the tree afterwards was invisible *and*
-  ## unusable, with `apply` answering "not found" for a template `template builtins list` was
-  ## happily printing. The tree is what declares templates; the registry adds to it.
-  ##
-  ## Nothing is materialised here: listing every template should not copy every template.
-  result = registry
-  for spec in builtinSpecs():
+  let specs = builtinSpecs()
+  let root = dataRoot()
+  for tmpl in registry:
+    var matchedBuiltin = false
+    if tmpl.tags.contains("builtin"):
+      for spec in specs:
+        if spec.name == tmpl.name:
+          var live = asTemplateRecord(spec, builtinTemplatePath(spec))
+          live.createdAt = tmpl.createdAt
+          live.updatedAt = tmpl.updatedAt
+          result.add(live)
+          matchedBuiltin = true
+          break
+    if not matchedBuiltin:
+      var entry = tmpl
+      if not (dirExists(entry.path) or fileExists(entry.path)):
+        let healed = healWingPath(entry.path, root)
+        if dirExists(healed) or fileExists(healed):
+          entry.path = healed
+      result.add(entry)
+  for spec in specs:
     var known = false
-    for tmpl in registry:
+    for tmpl in result:
       if tmpl.name == spec.name:
         known = true
         break
@@ -210,13 +220,26 @@ proc allTemplates*(registry: seq[Template]): seq[Template] =
 
 proc resolveTemplate*(registry: seq[Template]; name: string): tuple[found: bool;
     tmpl: Template] =
-  ## The registry first, so a template someone registered by hand still wins, then the tree.
+  let specs = builtinSpecs()
+  let root = dataRoot()
   for tmpl in registry:
     if tmpl.name == name:
+      if tmpl.tags.contains("builtin"):
+        for spec in specs:
+          if spec.name == name:
+            return (true, asTemplateRecord(spec, materializeBuiltinTemplate(spec)))
+      if dirExists(tmpl.path) or fileExists(tmpl.path):
+        return (true, tmpl)
+      let healed = healWingPath(tmpl.path, root)
+      if dirExists(healed) or fileExists(healed):
+        var updated = tmpl
+        updated.path = healed
+        return (true, updated)
+      for spec in specs:
+        if spec.name == name:
+          return (true, asTemplateRecord(spec, materializeBuiltinTemplate(spec)))
       return (true, tmpl)
-  for spec in builtinSpecs():
+  for spec in specs:
     if spec.name == name:
-      # Materialised now rather than at listing time: this is the path something is about to be
-      # generated from, so it has to be the assembled tree rather than the template directory.
       return (true, asTemplateRecord(spec, materializeBuiltinTemplate(spec)))
   (false, Template())

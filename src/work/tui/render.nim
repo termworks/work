@@ -192,7 +192,7 @@ proc header*(data: DashboardData; width: int): string =
   let brand = newStyle().bold.foreground(cPrimary).render("◆ work")
   let where =
     if data.server.len == 0:
-      newStyle().foreground(cMuted).render("  local only · work server login URL")
+      newStyle().foreground(cMuted).render("  local only · work init --git URL or work server login URL")
     elif data.serverError.len > 0:
       newStyle().foreground(cBad).render("  " & data.server & " is not answering")
     else:

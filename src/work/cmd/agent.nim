@@ -128,8 +128,8 @@ proc handleAgent*(argsIn: seq[string]) =
       let verbose = popFlag(args, ["--notes", "-v", "--verbose"])
       rejectUnknownOptions(args)
       let pulled = pullAgents(verbose)
-      success("Agents from $1: $2 written, $3 removed" % [accent(loadServer(
-        ).host), $pulled.written, $pulled.removed])
+      success("Agents from $1: $2 written, $3 removed" % [accent(
+          backendHost()), $pulled.written, $pulled.removed])
       let state = readState()
       for name, agent in state["agents"]:
         let targets = agent["targets"].getElems().mapIt(toolName(it.getStr()))

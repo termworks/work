@@ -61,9 +61,11 @@ Usage: work project [--namespace NAMESPACE] <COMMAND>
 
 Commands:
   add NAME [options]
-  discover PATH [--depth N] [--json]
+  clone NAME|URL [PATH] [--machine NAME] [--namespace NS] [--dry-run]
+  adopt NAME --to MACHINE [--path PATH] [--delete-local] [--dry-run]
+  discover PATH [--depth N] [--machine NAME|--all-machines|--tag TAG] [--register] [--json]
   import PATH [--namespace NAMESPACE] [--dry-run]
-  list [--raw]
+  list [--machine NAME|--local] [--raw] [--json]
   info NAME
   set NAME [options]
   rename OLD NEW
@@ -78,7 +80,7 @@ proc handleProject*(argsIn: seq[string]) =
     showProjectHelp()
     return
   let namespace = popValue(args, ["-n", "--namespace"], "default")
-  requireArgs(args, 1, "work project [--namespace NAMESPACE] <add|list|info>")
+  requireArgs(args, 1, "work project [--namespace NAMESPACE] <COMMAND>")
   let command = args[0]
   args.delete(0)
   let path = ensureProjectsFile()

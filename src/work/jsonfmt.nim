@@ -8,7 +8,9 @@ proc jsonString*(value: string): string =
   "\"" & value
     .replace("\\", "\\\\")
     .replace("\"", "\\\"")
-    .replace("\n", "\\n") & "\""
+    .replace("\n", "\\n")
+    .replace("\r", "\\r")
+    .replace("\t", "\\t") & "\""
 
 proc jsonStringArray*(values: seq[string]): string =
   result = "["
@@ -20,7 +22,8 @@ proc jsonStringArray*(values: seq[string]): string =
 
 proc projectJson*(project: Project): string =
   "{\"name\": " & jsonString(project.name) & ", \"path\": " &
-      jsonString(project.path) & ", \"namespace\": " &
+      jsonString(project.path) & ", \"machine\": " &
+      jsonString(project.machine) & ", \"namespace\": " &
       jsonString(project.namespace) & ", \"template\": " &
       jsonString(project.templateName) & ", \"description\": " &
       jsonString(project.description) & ", \"language\": " &
@@ -46,6 +49,7 @@ proc machineJson*(machine: Machine): string =
       jsonString(machine.username) & ", \"key\": " & jsonString(machine.key) &
       ", \"proxy_jump\": " & jsonString(machine.proxyJump) &
       ", \"forward_agent\": " & (if machine.forwardAgent: "true" else: "false") &
+      ", \"tags\": " & jsonStringArray(machine.tags) &
       ", \"hosts\": " & hosts & "}"
 
 proc templateJson*(tmpl: Template): string =

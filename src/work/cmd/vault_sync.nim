@@ -12,8 +12,8 @@ import ./sync as rsyncCmd
 
 const RsyncSubcommands = [
   "project", "between", "p", "add", "a", "new", "create",
-  "list", "ls", "l", "info", "show", "run", "exec",
-  "set", "update", "rename", "mv", "remove", "rm", "delete"
+  "list", "ls", "l", "info", "i", "show", "run",
+  "set", "update", "edit", "rename", "mv", "remove", "rm", "delete", "del"
 ]
 
 proc showUnifiedSyncHelp() =

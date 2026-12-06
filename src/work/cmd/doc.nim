@@ -38,11 +38,12 @@ proc handleDoc*(argsIn: seq[string]) =
   if popFlag(args, ["-h", "--help"]):
     showDocHelp()
     return
+  let explicitProject = popValue(args, ["-P", "--project"])
   let command = if args.len == 0 or args[0].startsWith("-"): "list" else: args[0]
   if args.len > 0 and not args[0].startsWith("-"):
     args.delete(0)
   try:
-    let project = currentProject(args)
+    let project = currentProject(args, explicitProject)
     rejectUnknownOptions(args)
     case command
     of "list", "ls", "l":
@@ -91,7 +92,10 @@ proc handleDoc*(argsIn: seq[string]) =
       putFiles(project, files)
       success("Removed " & $gone & " file" & (if gone == 1: "" else: "s"))
     of "open", "web":
-      let url = loadServer().url & "/p/" & enc(project) & "/docs"
+      let cfg = loadServer()
+      if not cfg.configured:
+        die("`work doc open` requires a work server (not available in local vault mode)", 2)
+      let url = cfg.url & "/p/" & enc(project) & "/docs"
       if findExe("xdg-open").len > 0:
         discard startProcess("xdg-open", args = [url], options = {poUsePath, poDaemon})
       echo url

@@ -90,6 +90,7 @@ proc commandReferenceMarkdown*(): string =
 
 proc handleHelpCommand*(argsIn: seq[string]) =
   var args = argsIn
+  discard popFlag(args, ["-h", "--help"])
   let man = popFlag(args, ["--man"])
   let markdown = popFlag(args, ["--markdown"])
   rejectUnknownOptions(args)

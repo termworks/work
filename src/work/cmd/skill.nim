@@ -294,8 +294,9 @@ proc handleSkill*(argsIn: seq[string]) =
         if not fileExists(args[1] / "SKILL.md"):
           die("No SKILL.md in " & args[1], 2)
         let answer = pushBundle("skills", args[0], args[1])
-        success("Pushed " & accent(args[0]) & mute("  " & answer{"hash"}.getStr(
-          )[0 ..< 8]))
+        let hash = answer{"hash"}.getStr()
+        let shortHash = if hash.len >= 8: hash[0 ..< 8] else: hash
+        success("Pushed " & accent(args[0]) & mute("  " & shortHash))
     of "install", "add", "import":
       handleSkillInstall(args, yes)
     of "update", "refresh":

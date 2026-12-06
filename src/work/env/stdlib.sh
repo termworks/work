@@ -182,14 +182,14 @@ dotenv() { __work_dotenv true "${1:-}"; }
 dotenv_if_exists() { __work_dotenv false "${1:-}"; }
 
 watch_file() {
-  if [[ -n $WORK_WATCH_FILE ]]; then
+  if [[ -n ${WORK_WATCH_FILE:-} ]]; then
     local f
     for f in "$@"; do echo "$f" >>"$WORK_WATCH_FILE"; done
   fi
 }
 
 watch_dir() {
-  if [[ -n $WORK_WATCH_FILE ]]; then echo "dir:$1" >>"$WORK_WATCH_FILE"; fi
+  if [[ -n ${WORK_WATCH_FILE:-} ]]; then echo "dir:$1" >>"$WORK_WATCH_FILE"; fi
 }
 
 source_env() {

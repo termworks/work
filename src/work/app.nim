@@ -79,6 +79,8 @@ proc dispatchCommand(command: string; argsIn: seq[string]) =
     handleData(args)
   of "completions", "completion":
     handleCompletions(args)
+  of "help":
+    handleHelpCommand(args)
   else:
     die("Unknown command: " & command, 2)
 

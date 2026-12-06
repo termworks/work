@@ -11,6 +11,7 @@ import ../lua/hostapi
 import ../lua/prelude
 import ../lua/vm
 import ../types
+import ./installed
 
 const
   ManifestName* = "template.lua"
@@ -124,19 +125,31 @@ proc openConfig*(roots: seq[string]; userConfig = ""): LuaVm =
   #
   # Manifests first, then logic. A template's init.lua may want to know what another template
   # declared, and loading in two passes means it can.
-  var logic: seq[(string, string)]
+  let installedEntries =
+    if fileExists(installedFile()): parseInstalled(installedFile())
+    else: @[]
+  let managedRoot = installedRoot()
+  var logic: seq[(string, string, string)]
   for root in roots:
     setRoot(result, root)
     for manifest in manifestPaths(root):
+      let dir = parentDir(manifest)
+      let name = splitPath(dir).tail
       result.run(readFile(manifest), "@" & manifest)
-      let sidecar = parentDir(manifest) / LogicName
+      let sidecar = dir / LogicName
       if fileExists(sidecar):
-        logic.add((splitPath(parentDir(manifest)).tail, sidecar))
+        logic.add((name, sidecar, dir))
 
   setRoot(result, "")
   for entry in logic:
-    setOwner(result, entry[0])
-    result.run(readFile(entry[1]), "@" & entry[1])
+    let (name, sidecar, dir) = entry
+    if parentDir(dir) == managedRoot and
+        trustOf(installedEntries, name, dir) == tsChanged:
+      stderr.writeLine("work: skipping changed template logic for '" & name &
+          "' — run `work template allow " & name & "`")
+      continue
+    setOwner(result, name)
+    result.run(readFile(sidecar), "@" & sidecar)
   setOwner(result, "")
 
   if userConfig.len > 0 and fileExists(userConfig):

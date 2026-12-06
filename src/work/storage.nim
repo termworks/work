@@ -36,7 +36,6 @@ proc defaultStorageContent(fileName: string): string =
     schemaHeader()
 
 proc movedFromWing(root: string) =
-  ## The data wing kept, once, under the new name: the login points at the renamed server.
   let old = parentDir(root) / "wing"
   if dirExists(root) or not dirExists(old) or symlinkExists(old):
     return
@@ -44,6 +43,17 @@ proc movedFromWing(root: string) =
   let login = root / "server.json"
   if fileExists(login):
     writeFile(login, readFile(login).replace("://wing.", "://work."))
+  let templates = root / "templates.toml"
+  if fileExists(templates):
+    let oldPrefix = old & DirSep
+    let newPrefix = root & DirSep
+    writeFile(templates, readFile(templates).replace(oldPrefix, newPrefix))
+
+proc healWingPath*(path, root: string): string =
+  let oldPrefix = parentDir(root) / "wing" & DirSep
+  if path.startsWith(oldPrefix):
+    return root & DirSep & path[oldPrefix.len .. ^1]
+  path
 
 proc dataRoot*(): string =
   let xdgData = getEnv("XDG_DATA_HOME")

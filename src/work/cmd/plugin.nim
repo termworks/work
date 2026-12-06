@@ -132,7 +132,8 @@ proc handleInstalled*(argsIn: seq[string]) =
       case state
       of tsOk: "ok"
       of tsChanged: "CHANGED — run `work template allow " & entry.name & "`"
-      of tsUnmanaged: "missing"
+      of tsMissing: "missing"
+      of tsUnmanaged: "unmanaged"
     showRow(entry.name, entry.source & "  " & mark)
 
 proc handleAllow*(argsIn: seq[string]) =
