@@ -1,6 +1,6 @@
-local work = require("work")
+local desk = require("desk")
 
-work.template("go", {
+desk.template("go", {
   description = "Go CLI app with .make.lua, flake.nix, tests, and release hooks",
   language = "go",
   framework = "cli",

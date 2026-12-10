@@ -6,27 +6,27 @@ compileBinary()
 
 block allCommandsHelp:
   let env = freshEnv("reg-help")
-  let w = work(env)
+  let w = desk(env)
   let commands = [
-    ("template", "Usage: work template"),
-    ("project", "Usage: work project"),
-    ("todo", "Usage: work todo"),
-    ("plan", "Usage: work plan"),
-    ("doc", "Usage: work doc"),
-    ("rules", "Usage: work rules"),
-    ("agent", "Usage: work agent"),
-    ("skill", "Usage: work skill"),
-    ("machine", "Usage: work machine"),
-    ("ssh", "Usage: work ssh"),
-    ("rsync", "Usage: work rsync"),
-    ("sync", "Usage: work sync"),
-    ("server", "Usage: work server"),
-    ("env", "Usage: work env"),
-    ("doctor", "Usage: work doctor"),
-    ("init", "Usage: work init"),
-    ("data", "Usage: work data"),
-    ("completions", "Usage: work completions"),
-    ("tui", "Usage: work tui")
+    ("template", "Usage: desk template"),
+    ("project", "Usage: desk project"),
+    ("todo", "Usage: desk todo"),
+    ("plan", "Usage: desk plan"),
+    ("doc", "Usage: desk doc"),
+    ("rules", "Usage: desk rules"),
+    ("agent", "Usage: desk agent"),
+    ("skill", "Usage: desk skill"),
+    ("machine", "Usage: desk machine"),
+    ("ssh", "Usage: desk ssh"),
+    ("rsync", "Usage: desk rsync"),
+    ("sync", "Usage: desk sync"),
+    ("server", "Usage: desk server"),
+    ("env", "Usage: desk env"),
+    ("doctor", "Usage: desk doctor"),
+    ("init", "Usage: desk init"),
+    ("data", "Usage: desk data"),
+    ("completions", "Usage: desk completions"),
+    ("tui", "Usage: desk tui")
   ]
   for (cmd, needle) in commands:
     let outLong = checked(w & cmd & " --help")
@@ -35,14 +35,14 @@ block allCommandsHelp:
     doAssert needle in outShort, cmd & " -h gave:\n" & outShort
 
   let tunnelHelp = checked(w & "machine tunnel --help")
-  doAssert "Usage: work machine tunnel" in tunnelHelp, tunnelHelp
+  doAssert "Usage: desk machine tunnel" in tunnelHelp, tunnelHelp
   let backupHelp = checked(w & "data backup --help")
-  doAssert "Usage: work data backup" in backupHelp, backupHelp
+  doAssert "Usage: desk data backup" in backupHelp, backupHelp
 
   doAssert "Projects:" in checked(w & "help --help")
   doAssert "Projects:" in checked(w & "help -h")
   doAssert "Projects:" in checked(w & "help help")
-  doAssert "Usage: work tui" in checked(w & "help tui --extra")
+  doAssert "Usage: desk tui" in checked(w & "help tui --extra")
 
   let bogusTui = run(w & "tui --bogus")
   doAssert bogusTui.code != 0, bogusTui.output
@@ -54,19 +54,19 @@ block allCommandsHelp:
   let badWrite = run(w & "machine ssh-config lab --write")
   doAssert badWrite.code != 0, badWrite.output
 
-block staleWingTemplatesSelfHeal:
-  let base = "/tmp/work-reg-stale-wing"
+block staleWorkTemplatesSelfHeal:
+  let base = "/tmp/desk-reg-stale-work"
   resetDir(base)
   let cfg = base / "config"
   let data = base / "data"
-  createDir(data / "work")
-  writeFile(data / "work" / "templates.toml",
+  createDir(data / "desk")
+  writeFile(data / "desk" / "templates.toml",
       """schema_version = 1
 
 [[templates]]
 name = "rust"
-description = "stale wing rust"
-path = """ & "\"" & (data / "wing" / "builtin-templates" / "rust") & "\"\n" & """
+description = "stale work rust"
+path = """ & "\"" & (data / "work" / "builtin-templates" / "rust") & "\"\n" & """
 language = "rust"
 framework = "library"
 tags = ["builtin", "rust", "library"]
@@ -75,29 +75,29 @@ updated_at = "2026-08-23T10:31:42Z"
 """)
   let env = "HOME=" & quoteShell(base) & " XDG_CONFIG_HOME=" & quoteShell(cfg) &
       " XDG_DATA_HOME=" & quoteShell(data) & " "
-  let w = work(env)
+  let w = desk(env)
 
   let info = checked(w & "template info rust")
-  doAssert "/wing/" notin info, info
+  doAssert "/work/" notin info, info
 
   let target = base / "term"
   discard checked(w & "template apply rust " & quoteShell(target) & " --no-git")
   doAssert fileExists(target / "Cargo.toml"), "rust template apply failed to create Cargo.toml"
 
-block wingDirMigrationRewritesTemplates:
-  let base = "/tmp/work-reg-wing-migrate"
+block workDirMigrationRewritesTemplates:
+  let base = "/tmp/desk-reg-work-migrate"
   resetDir(base)
   let cfg = base / "config"
   let data = base / "data"
-  createDir(data / "wing" / "builtin-templates" / "custom")
-  writeFile(data / "wing" / "builtin-templates" / "custom" / "hello.txt", "{{name}}")
-  writeFile(data / "wing" / "templates.toml",
+  createDir(data / "work" / "builtin-templates" / "custom")
+  writeFile(data / "work" / "builtin-templates" / "custom" / "hello.txt", "{{name}}")
+  writeFile(data / "work" / "templates.toml",
       """schema_version = 1
 
 [[templates]]
 name = "custom"
 description = "custom migrated"
-path = """ & "\"" & (data / "wing" / "builtin-templates" / "custom") & "\"\n" & """
+path = """ & "\"" & (data / "work" / "builtin-templates" / "custom") & "\"\n" & """
 language = "txt"
 tags = ["custom"]
 created_at = "2026-08-23T10:31:42Z"
@@ -105,26 +105,26 @@ updated_at = "2026-08-23T10:31:42Z"
 """)
   let env = "HOME=" & quoteShell(base) & " XDG_CONFIG_HOME=" & quoteShell(cfg) &
       " XDG_DATA_HOME=" & quoteShell(data) & " "
-  let w = work(env)
+  let w = desk(env)
   let outDir = base / "out"
   discard checked(w & "template apply custom " & quoteShell(outDir) & " --no-git")
   doAssert readFile(outDir / "hello.txt") == "out"
-  doAssert "/wing/" notin readFile(data / "work" / "templates.toml")
+  doAssert "/work/" notin readFile(data / "desk" / "templates.toml")
 
 block pulledOverridesSeededBuiltins:
-  let base = "/tmp/work-reg-pulled-override"
+  let base = "/tmp/desk-reg-pulled-override"
   resetDir(base)
   let cfg = base / "config"
   let data = base / "data"
   let env = "HOME=" & quoteShell(base) & " XDG_CONFIG_HOME=" & quoteShell(cfg) &
       " XDG_DATA_HOME=" & quoteShell(data) & " "
-  let w = work(env)
+  let w = desk(env)
   discard checked(w & "template builtins install")
 
-  let pulled = data / "work" / "server" / "templates" / "rust"
+  let pulled = data / "desk" / "server" / "templates" / "rust"
   createDir(pulled)
   writeFile(pulled / "template.lua",
-      "require(\"work\").template(\"rust\", { description = \"pulled-override\", language = \"rust\" })")
+      "require(\"desk\").template(\"rust\", { description = \"pulled-override\", language = \"rust\" })")
   writeFile(pulled / "MARKER.txt", "from-server-{{name}}")
 
   let info = checked(w & "template info rust")
@@ -134,16 +134,16 @@ block pulledOverridesSeededBuiltins:
   doAssert readFile(outDir / "MARKER.txt") == "from-server-proj"
 
 block vaultPlansTodosDocsAndDoctor:
-  let base = "/tmp/work-reg-vault"
+  let base = "/tmp/desk-reg-vault"
   resetDir(base)
   let cfg = base / "config"
   let data = base / "data"
   let vault = base / "vault"
   let env = "HOME=" & quoteShell(base) & " XDG_CONFIG_HOME=" & quoteShell(cfg) &
-      " XDG_DATA_HOME=" & quoteShell(data) & " WORK_VAULT=" & quoteShell(
+      " XDG_DATA_HOME=" & quoteShell(data) & " DESK_VAULT=" & quoteShell(
           vault) &
-      " WORK_ENV_ACTIVE=1 "
-  let w = work(env)
+      " DESK_ENV_ACTIVE=1 "
+  let w = desk(env)
 
   discard checked(w & "init --git " & quoteShell(vault))
 

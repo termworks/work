@@ -1,6 +1,6 @@
 # Introduction
 
-`work` is a language-neutral development workflow CLI. It tracks projects,
+`desk` is a language-neutral development workflow CLI. It tracks projects,
 machines, reusable templates, and the local metadata needed to move
 between them quickly.
 
@@ -10,10 +10,10 @@ path.
 
 Core commands:
 
-- `work project ...`
-- `work machine ...`
-- `work template ...`
-- `work data ...`
-- `work tui`
+- `desk project ...`
+- `desk machine ...`
+- `desk template ...`
+- `desk data ...`
+- `desk tui`
 
-Running `work` with no arguments opens the TUI.
+Running `desk` with no arguments opens the TUI.

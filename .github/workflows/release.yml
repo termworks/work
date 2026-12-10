@@ -26,9 +26,9 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            artifact: work-linux-amd64
+            artifact: desk-linux-amd64
           - os: ubuntu-24.04-arm
-            artifact: work-linux-arm64
+            artifact: desk-linux-arm64
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,26 +38,26 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@main
       - name: Build release binary
         run: |
-          nix build --accept-flake-config --no-update-lock-file --print-build-logs .#work
-          cp result/bin/work work
+          nix build --accept-flake-config --no-update-lock-file --print-build-logs .#desk
+          cp result/bin/desk desk
       # A binary that says "static" and comes out dynamic only fails for whoever downloads it, so
       # the tarball is not built until the ELF has been asked. `ldd` is not enough on its own: it
       # prints "statically linked" for a binary that still carries an INTERP and will not start.
       - name: Verify the binary is static
         run: |
           nix develop .#ci --command bash -c '
-            file work
-            if readelf -l work | grep -q "program interpreter"; then
-              echo "::error::work requests a dynamic loader; it is not static"; exit 1
+            file desk
+            if readelf -l desk | grep -q "program interpreter"; then
+              echo "::error::desk requests a dynamic loader; it is not static"; exit 1
             fi
-            if readelf -d work | grep -q NEEDED; then
-              echo "::error::work has NEEDED entries; it is not static"; exit 1
+            if readelf -d desk | grep -q NEEDED; then
+              echo "::error::desk has NEEDED entries; it is not static"; exit 1
             fi
-            ./work --version'
+            ./desk --version'
       - name: Package
         run: |
-          cp -r result/share/work/templates templates
-          tar -czf "${{ matrix.artifact }}.tar.gz" work templates
+          cp -r result/share/desk/templates templates
+          tar -czf "${{ matrix.artifact }}.tar.gz" desk templates
           stage=$(mktemp -d)
           tar -xzf "${{ matrix.artifact }}.tar.gz" -C "$stage"
           export HOME="$stage/home"
@@ -65,7 +65,7 @@ jobs:
           export XDG_DATA_HOME="$HOME/data"
           mkdir -p "$HOME"
           cd "$HOME"
-          "$stage/work" template apply nim "$HOME/generated" --name archive_smoke --no-git
+          "$stage/desk" template apply nim "$HOME/generated" --name archive_smoke --no-git
           test -f "$HOME/generated/archive_smoke.nimble"
       # A tag is the trigger, so on the first run there is no release behind it yet: it is created
       # here rather than by hand, and reused on a re-run so a rebuilt asset replaces the old one.

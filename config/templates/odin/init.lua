@@ -1,4 +1,4 @@
-local work = require("work")
+local desk = require("desk")
 
 -- This template is a logical unit, not just a pile of files. What it generates assumes the flake's
 -- dev shell: `.env.lua` brings it up and `.make.lua` runs the toolchain it provides.
@@ -13,26 +13,26 @@ local work = require("work")
 -- set, and warning is the honest answer where dropping one would not be.
 
 
-work.on.check(function(ctx)
-  if work.sys.has("nix") then
+desk.on.check(function(ctx)
+  if desk.sys.has("nix") then
     return
   end
-  work.warn("nix is not installed, so the flake dev shell and .env.lua will not work here")
+  desk.warn("nix is not installed, so the flake dev shell and .env.lua will not work here")
 
   local missing = {}
   for _, tool in ipairs({ "odin" }) do
-    if not work.sys.has(tool) then
+    if not desk.sys.has(tool) then
       missing[#missing + 1] = tool
     end
   end
   if #missing > 0 then
-    work.warn("  and these are not on $PATH either: " .. table.concat(missing, ", "))
-    work.warn("  `make build` will not work until one of those is fixed")
+    desk.warn("  and these are not on $PATH either: " .. table.concat(missing, ", "))
+    desk.warn("  `make build` will not work until one of those is fixed")
   end
 
   -- odinfmt is part of ols, which the dev shell does not carry: it does not build against the
   -- Odin this flake pins. `make fmt` says so and carries on rather than failing.
-  if work.sys.has("odin") and not work.sys.has("odinfmt") then
-    work.warn("  odinfmt is not on $PATH either; `make fmt` will skip rather than format")
+  if desk.sys.has("odin") and not desk.sys.has("odinfmt") then
+    desk.warn("  odinfmt is not on $PATH either; `make fmt` will skip rather than format")
   end
 end)

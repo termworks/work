@@ -6,7 +6,7 @@ Build locally with the repo recipes (`.make.lua`, via [oslo](https://github.com/
 make build
 ```
 
-The binary is written to `./work`.
+The binary is written to `./desk`.
 
 Run the local verification gate:
 

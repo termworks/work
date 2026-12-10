@@ -1,8 +1,8 @@
-local work = require("work")
+local desk = require("desk")
 
 -- Odin is its own compiler and build system, the way Zig and V are, so there is no build-system
 -- flavour to choose.
-work.template("odin", {
+desk.template("odin", {
   description = "Odin CLI app with .make.lua, flake.nix, tests, and release hooks",
   language = "odin",
   framework = "cli",

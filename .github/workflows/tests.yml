@@ -28,8 +28,8 @@ jobs:
                 echo "::error file=$f::nimpretty needed on $f"; exit 1; }
             done'
       - name: Check
-        run: nix develop .#ci --command nim check src/work.nim
+        run: nix develop .#ci --command nim check src/desk.nim
       - name: Test
         run: nix develop .#ci --command nimble test -y
       - name: Build
-        run: nix develop .#ci --command nim c -d:release --out:work src/work.nim
+        run: nix develop .#ci --command nim c -d:release --out:desk src/desk.nim

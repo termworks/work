@@ -1,7 +1,7 @@
-# Environment (`work env`)
+# Environment (`desk env`)
 
-`work env` is a direnv-compatible environment loader. The `.envrc` file is
-executable bash and the source of truth. work watches the current directory
+`desk env` is a direnv-compatible environment loader. The `.envrc` file is
+executable bash and the source of truth. desk watches the current directory
 (and parents) for a `.envrc`, runs it in a bash subshell, captures the resulting
 exported variables, and applies only the diff to your shell.
 
@@ -11,12 +11,12 @@ Add one line to your shell rc file:
 
 ```sh
 # bash (~/.bashrc) or zsh (~/.zshrc)
-eval "$(work env hook bash)"     # or: zsh
+eval "$(desk env hook bash)"     # or: zsh
 # fish (~/.config/fish/config.fish)
-work env hook fish | source
+desk env hook fish | source
 ```
 
-Before each prompt the hook calls `work env export <shell>`, which loads or
+Before each prompt the hook calls `desk env export <shell>`, which loads or
 unloads variables depending on the current directory.
 
 ## Authorization
@@ -26,11 +26,11 @@ unloads variables depending on the current directory.
 ```sh
 cd ~/code/myapp
 echo 'export DATABASE_URL=postgres://localhost/myapp' > .envrc
-work env allow          # authorizes the .envrc in the current directory
+desk env allow          # authorizes the .envrc in the current directory
 ```
 
 Editing the `.envrc` invalidates the authorization (the file hash changes); run
-`work env allow` again. Revoke with `work env deny`.
+`desk env allow` again. Revoke with `desk env deny`.
 
 ## The `.envrc` file
 
@@ -49,19 +49,19 @@ dotenv_if_exists .env.local
 ## Commands
 
 ```sh
-work env export bash|zsh|fish|json   # emit the env diff (hook-driven)
-work env hook bash|zsh|fish          # print the shell hook
-work env allow [PATH]                # authorize the .envrc at PATH (default: cwd)
-work env deny [PATH]                 # revoke authorization
-work env status                      # cwd resolution, allow state, loaded vars
+desk env export bash|zsh|fish|json   # emit the env diff (hook-driven)
+desk env hook bash|zsh|fish          # print the shell hook
+desk env allow [PATH]                # authorize the .envrc at PATH (default: cwd)
+desk env deny [PATH]                 # revoke authorization
+desk env status                      # cwd resolution, allow state, loaded vars
 ```
 
 ## How it works
 
-State travels per-shell-session via the `WORK_DIFF` environment variable, which
+State travels per-shell-session via the `DESK_DIFF` environment variable, which
 holds a *reversible* diff (original values + applied values). On each prompt:
 
-1. work reverts the previously-applied overlay, restoring a pristine
+1. desk reverts the previously-applied overlay, restoring a pristine
    baseline.
 2. it re-runs `.envrc` against that pristine baseline (so values like `PATH`
    never accumulate across cycles);

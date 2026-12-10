@@ -1,7 +1,7 @@
 import std/[os, strutils]
 
-import ../src/work/tui/forms
-import ../src/work/tui/render
+import ../src/desk/tui/forms
+import ../src/desk/tui/render
 
 let missingProject = projectFormCommand("", "/tmp/demo", "default", "Nim", "", "")
 doAssert not missingProject.ok
@@ -24,11 +24,11 @@ doAssert machine.command.contains("--username tester")
 doAssert machine.command.contains("--key /tmp/key")
 
 let missingTemplatePath = templateFormCommand("base", "desc",
-    "/tmp/work-tui-missing-template", "Nim", "")
+    "/tmp/desk-tui-missing-template", "Nim", "")
 doAssert not missingTemplatePath.ok
 doAssert missingTemplatePath.error.contains("does not exist")
 
-let templatePath = "/tmp/work-tui-form-template"
+let templatePath = "/tmp/desk-tui-form-template"
 removeDir(templatePath)
 createDir(templatePath)
 let templateCommand = templateFormCommand("base", "desc", templatePath, "Nim",
@@ -49,7 +49,7 @@ doAssert overlayScroll(5, 0, 1) == 0
 # The renderer reads columns by position, so a section's layout and its row rendering have to agree.
 # They disagreed once already: the Projects columns gained a machine and every row was labelled with
 # the wrong field until this was checked.
-import ../src/work/types
+import ../src/desk/types
 
 let projectsSection = DashboardSection(title: "Projects",
     headers: @["Machine", "Name", "Path", "Language"])

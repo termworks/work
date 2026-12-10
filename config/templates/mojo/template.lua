@@ -1,10 +1,10 @@
-local work = require("work")
+local desk = require("desk")
 
 -- Mojo is not in nixpkgs and is not open source: Modular publishes it as a conda package under
 -- their own licence. The dev shell unpacks that package, so the versions below are a pin against
 -- whatever conda.modular.com serves today. `mblack` is the formatter, a separate package that
 -- `mojo format` expects to find inside the compiler's own bin directory.
-work.template("mojo", {
+desk.template("mojo", {
   description = "Mojo CLI app with .make.lua, flake.nix, tests, and release hooks",
   language = "mojo",
   framework = "cli",

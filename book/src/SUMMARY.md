@@ -22,7 +22,7 @@
 # System
 
 - [Git vault and sync](./vault.md)
-- [The work server](./server.md)
+- [The desk server](./server.md)
 - [TUI](./tui.md)
 - [Configuration](./config.md)
 - [Data and backup](./data.md)

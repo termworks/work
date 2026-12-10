@@ -1,11 +1,11 @@
 import std/[algorithm, base64, json, os, strutils]
 
-import ../src/work/server
-import ../src/work/skill_install
-import ../src/work/tui/skill_picker
+import ../src/desk/server
+import ../src/desk/skill_install
+import ../src/desk/tui/skill_picker
 import test_support
 
-let scratch = "/tmp/work-skill-install-test"
+let scratch = "/tmp/desk-skill-install-test"
 resetDir(scratch)
 
 block sourceParsing:

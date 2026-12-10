@@ -11,7 +11,7 @@
 local make = oslo.make
 
 -- The name is fixed at generation time; the version comes from dub.json, the language's own
--- manifest and the file `veri` rewrites when `make release` cuts a version. One source, and it is not a file work invented.
+-- manifest and the file `veri` rewrites when `make release` cuts a version. One source, and it is not a file desk invented.
 local NAME = "{{kebab_name}}"
 local VERSION = ((oslo.fs.read("dub.json") or ""):match('"version"%s*:%s*"([^"]+)"')) or "0.0.0"
 local PREFIX = os.getenv("PREFIX") or (os.getenv("HOME") .. "/.local")

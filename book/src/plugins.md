@@ -5,11 +5,11 @@ It is still called a template, and the bundled ones still ship — what changed 
 no longer only a pile of files.
 
 ```sh
-work template install ~/src/my-template
-work template install github:someone/repo@v1.2.0
-work template installed
-work template allow my-template
-work template uninstall my-template
+desk template install ~/src/my-template
+desk template install github:someone/repo@v1.2.0
+desk template installed
+desk template allow my-template
+desk template uninstall my-template
 ```
 
 ## What a template is
@@ -21,7 +21,7 @@ my-template/
   …the files
 ```
 
-`template.lua` is the manifest and it is inert by design: it is read with the ordinary `work`
+`template.lua` is the manifest and it is inert by design: it is read with the ordinary `desk`
 prelude and nothing that reaches the machine, so `install` can show you what a template *claims*
 without running it. `init.lua` is where behaviour lives, and it is not read at install time at all.
 
@@ -32,10 +32,10 @@ Neither file is copied into the projects a template generates.
 A source is a directory on this machine, or a git repository **at a revision**:
 
 ```sh
-work template install ./my-template
-work template install github:user/repo@v1.0.0
-work template install https://example.com/t.git@a1b2c3d
-work template install file:///srv/mirror/t.git@v2      # a local mirror
+desk template install ./my-template
+desk template install github:user/repo@v1.0.0
+desk template install https://example.com/t.git@a1b2c3d
+desk template install file:///srv/mirror/t.git@v2      # a local mirror
 ```
 
 The revision is not optional for a git source. Without one, `install` takes whatever the branch
@@ -44,25 +44,25 @@ morning after every upstream commit, which teaches people to run `allow` without
 worse than having no gate.
 
 Installing prints what the template declares, then keeps it under
-`$XDG_DATA_HOME/work/templates/<name>` and registers it, so `work template apply` works straight
+`$XDG_DATA_HOME/desk/templates/<name>` and registers it, so `desk template apply` works straight
 away.
 
 ## Trust
 
-`install` records what the template's `.lua` files hashed to. `work template installed` recomputes
+`install` records what the template's `.lua` files hashed to. `desk template installed` recomputes
 and compares:
 
 ```
-  my-template   github:user/repo@v1.0.0   CHANGED — run `work template allow my-template`
+  my-template   github:user/repo@v1.0.0   CHANGED — run `desk template allow my-template`
 ```
 
 So editing an installed template, or pulling a new revision over it, is visible rather than picked
-up silently. `work template allow <name>` agrees to what is there now.
+up silently. `desk template allow <name>` agrees to what is there now.
 
 Only `.lua` is hashed. Editing a README is not a change to what a template will do, and hashing it
 would make every documentation edit a refusal.
 
-A template work did not install — the bundled tree, or something you wrote by hand in your config
+A template desk did not install — the bundled tree, or something you wrote by hand in your config
 directory — is *unmanaged*, not untrusted. Gating those would be a refusal with no remedy.
 
 ## Logic
@@ -72,11 +72,11 @@ directory — is *unmanaged*, not untrusted. Gating those would be a refusal wit
 ### Deciding whether to apply at all
 
 ```lua
-local work = require("work")
+local desk = require("desk")
 
-work.on.check(function(ctx)
-  if not work.sys.has("nix") then
-    work.warn("nix is not installed — the flake will be written but you cannot enter the shell")
+desk.on.check(function(ctx)
+  if not desk.sys.has("nix") then
+    desk.warn("nix is not installed — the flake will be written but you cannot enter the shell")
   end
 end)
 ```
@@ -87,8 +87,8 @@ case: warning is usually the right answer, and it is what happens by default.
 ### Deciding file by file
 
 ```lua
-work.on.file(function(file)
-  if file.rel == "flake.nix" and not work.sys.has("nix") then
+desk.on.file(function(file)
+  if file.rel == "flake.nix" and not desk.sys.has("nix") then
     return { skip = true }
   end
 end)
@@ -100,11 +100,11 @@ A skipped file is left out of the plan as well, so `--dry-run` shows what would 
 
 | | |
 |---|---|
-| `work.sys.has(cmd)` | is this command on `$PATH` |
-| `work.sys.exists(path)` | a file or a directory, either counts |
-| `work.sys.env(name)` | the variable, or `nil` when unset |
-| `work.warn(msg)` | to stderr |
-| `work.info(msg)` | to stdout |
+| `desk.sys.has(cmd)` | is this command on `$PATH` |
+| `desk.sys.exists(path)` | a file or a directory, either counts |
+| `desk.sys.env(name)` | the variable, or `nil` when unset |
+| `desk.warn(msg)` | to stderr |
+| `desk.info(msg)` | to stdout |
 
 All reads and messages. Nothing here runs a command on the template's behalf.
 
@@ -113,12 +113,12 @@ The context every hook receives carries `template`, `flavour`, `name` and `path`
 
 ### Registered from a user config instead
 
-The same hooks work in `~/.config/work/init.lua`. Registered there they have no owning template, so
+The same hooks work in `~/.config/desk/init.lua`. Registered there they have no owning template, so
 they apply to **every** template — one rule, and it reads the same in both places.
 
 ## What it cannot do
 
-- **Sandbox anything.** A template's `init.lua` is Lua with the `work` API. The hash gate decides
+- **Sandbox anything.** A template's `init.lua` is Lua with the `desk` API. The hash gate decides
   whether you trust it, not what it may do once you have.
 - **Resolve dependencies, or find templates by name.** There is no registry. A template that needs
   another says so in prose.

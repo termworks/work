@@ -11,7 +11,7 @@
 local make = oslo.make
 
 -- The name is fixed at generation time; the version comes from {{kebab_name}}.cabal, the language's own
--- manifest and the file `veri` rewrites when `make release` cuts a version. One source, and it is not a file work invented.
+-- manifest and the file `veri` rewrites when `make release` cuts a version. One source, and it is not a file desk invented.
 local NAME = "{{kebab_name}}"
 -- Anchored to the start of a line: a .cabal opens with `cabal-version:`, which an unanchored
 -- match would find first and report the format's version as the project's.

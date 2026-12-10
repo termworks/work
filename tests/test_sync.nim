@@ -1,51 +1,51 @@
 import std/[os, strutils, tables]
 
-import ../src/work/rsync
+import ../src/desk/rsync
 import test_support
 
 compileBinary()
 
 let envPrefix = freshEnv("sync")
-let work = work(envPrefix)
+let desk = desk(envPrefix)
 
 # --- prerequisites: a registered project and machine -----------------------
-let projPath = "/tmp/work-sync-proj"
+let projPath = "/tmp/desk-sync-proj"
 resetDir(projPath)
-discard checked(work & "project add app --path " & quoteShell(projPath) &
+discard checked(desk & "project add app --path " & quoteShell(projPath) &
     " --language go")
-discard checked(work & "machine add lab 127.0.0.1:22:local --username tester")
+discard checked(desk & "machine add lab 127.0.0.1:22:local --username tester")
 
 # --- CRUD -------------------------------------------------------------------
-discard checked(work &
+discard checked(desk &
     "sync add app-lab --project app --machine lab --remote /srv/app --direction push --exclude .git")
-let raw = checked(work & "sync list --raw")
+let raw = checked(desk & "sync list --raw")
 doAssert "app-lab\tapp\tlab\t/srv/app\tpush" in raw, raw
 
-let info = checked(work & "sync info app-lab")
+let info = checked(desk & "sync info app-lab")
 doAssert info.contains("Sync: app-lab")
 doAssert info.contains("Direction: push")
 doAssert info.contains("Exclude: .git")
 
-let infoJson = checked(work & "sync info app-lab --json")
+let infoJson = checked(desk & "sync info app-lab --json")
 doAssert infoJson.contains("\"remote_path\": \"/srv/app\"")
 
 # set + rename
-discard checked(work & "sync set app-lab --direction pull --no-delete")
-doAssert checked(work & "sync info app-lab").contains("Direction: pull")
-discard checked(work & "sync rename app-lab app-prod")
-doAssert checked(work & "sync info app-prod").contains("Sync: app-prod")
+discard checked(desk & "sync set app-lab --direction pull --no-delete")
+doAssert checked(desk & "sync info app-lab").contains("Direction: pull")
+discard checked(desk & "sync rename app-lab app-prod")
+doAssert checked(desk & "sync info app-prod").contains("Sync: app-prod")
 
 # validation: add without --remote fails
-let badAdd = run(work & "sync add bogus --project app --machine lab")
+let badAdd = run(desk & "sync add bogus --project app --machine lab")
 doAssert badAdd.code != 0
 doAssert badAdd.output.contains("--remote")
 # validation: unknown project fails
-let badProj = run(work & "sync add bogus2 --project nope --machine lab --remote /x")
+let badProj = run(desk & "sync add bogus2 --project nope --machine lab --remote /x")
 doAssert badProj.code != 0
 doAssert badProj.output.contains("not registered")
 
-discard checked(work & "sync remove app-prod")
-doAssert run(work & "sync info app-prod").code != 0
+discard checked(desk & "sync remove app-prod")
+doAssert run(desk & "sync info app-prod").code != 0
 
 # --- rsync command builder --------------------------------------------------
 # push: src = local (contents), dst = remote; archive + compress + rsh.
@@ -85,9 +85,9 @@ doAssert rendered.startsWith("rsync "), "formatCmd should start with rsync: " &
 doAssert "/code/app/" in rendered
 
 # --- run --dry-run builds the rsync command and prints it -------------------
-discard checked(work & "sync add dr --project app --machine lab --remote /srv/app")
-let dryRunOut = checked(work & "sync run dr --dry-run")
+discard checked(desk & "sync add dr --project app --machine lab --remote /srv/app")
+let dryRunOut = checked(desk & "sync run dr --dry-run")
 doAssert dryRunOut.contains("rsync"), "dry-run should show the rsync command"
 doAssert dryRunOut.contains("--archive"), "dry-run cmd needs --archive"
 doAssert dryRunOut.contains("tester@"), "dry-run cmd needs the ssh target"
-discard checked(work & "sync remove dr")
+discard checked(desk & "sync remove dr")
