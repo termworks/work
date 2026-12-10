@@ -1,16 +1,16 @@
 # Git vault and sync
 
-`work` stores projects, tasks, plans, docs, skills, agents, rules, and templates in a plain
+`desk` stores projects, tasks, plans, docs, skills, agents, rules, and templates in a plain
 **Files + Git vault** — no database and no domain required.
 
 ## Initializing a vault
 
 ```sh
-work init --vault                                  # local git vault at ~/.local/share/work/vault
-work init --git git@github.com:you/my-work.git     # clone or attach a remote git repository
+desk init --vault                                  # local git vault at ~/.local/share/desk/vault
+desk init --git git@github.com:you/my-desk.git     # clone or attach a remote git repository
 ```
 
-Override the vault path with `WORK_VAULT=/path/to/vault`.
+Override the vault path with `DESK_VAULT=/path/to/vault`.
 
 ## Vault layout
 
@@ -19,7 +19,7 @@ across machines merge cleanly with `git pull --rebase`:
 
 ```text
 vault/
-├── work-vault.toml
+├── desk-vault.toml
 ├── machines/<machine>.json
 ├── rsync/<name>.json
 ├── rules/global/AGENTS.md
@@ -37,11 +37,11 @@ vault/
 
 ## Syncing
 
-Every write command commits locally right away. Run `work sync` (or `work pull`) to sync with the
-git remote (or configured work server) and apply skills, agents, and rules locally:
+Every write command commits locally right away. Run `desk sync` (or `desk pull`) to sync with the
+git remote (or configured desk server) and apply skills, agents, and rules locally:
 
 ```sh
-work sync            # pull + push vault, mirror templates/skills, render agents & rules
-work sync --pull     # pull and apply locally without pushing
-work sync --push     # commit and push local changes only
+desk sync            # pull + push vault, mirror templates/skills, render agents & rules
+desk sync --pull     # pull and apply locally without pushing
+desk sync --push     # commit and push local changes only
 ```

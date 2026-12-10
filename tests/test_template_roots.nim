@@ -6,16 +6,16 @@ compileBinary()
 
 # Two template roots at once. The data dir is searched before the config dir, so the config dir is
 # where a user wins -- which is the whole point of having more than one.
-let dataHome = "/tmp/work-roots-data"
-let home = "/tmp/work-roots-home"
-let cfgHome = "/tmp/work-roots-config"
-let outRoot = "/tmp/work-roots-out"
+let dataHome = "/tmp/desk-roots-data"
+let home = "/tmp/desk-roots-home"
+let cfgHome = "/tmp/desk-roots-config"
+let outRoot = "/tmp/desk-roots-out"
 for dir in [dataHome, home, cfgHome]:
   resetDir(dir)
 removeDir(outRoot)
 
-let dataTemplates = dataHome / "work" / "templates"
-let userTemplates = cfgHome / "work" / "templates"
+let dataTemplates = dataHome / "desk" / "templates"
+let userTemplates = cfgHome / "desk" / "templates"
 createDir(dataTemplates / "common")
 createDir(dataTemplates / "shared")
 createDir(dataTemplates / "both")
@@ -25,8 +25,8 @@ createDir(userTemplates / "mine")
 
 proc manifest(dir, name, description: string) =
   writeFile(dir / "template.lua", """
-local work = require("work")
-work.template(""" & "\"" & name & "\"" & """, {
+local desk = require("desk")
+desk.template(""" & "\"" & name & "\"" & """, {
   description = """ & "\"" & description & "\"" & """,
   language = "text",
 })
@@ -49,15 +49,15 @@ writeFile(userTemplates / "mine" / "own.txt", "mine own file")
 
 let envPrefix = "XDG_DATA_HOME=" & quoteShell(dataHome) & " HOME=" &
     quoteShell(home) & " XDG_CONFIG_HOME=" & quoteShell(cfgHome) & " "
-let work = work(envPrefix)
+let desk = desk(envPrefix)
 
 # --- both roots contribute, and the later one wins by name --------------------
-let listed = checked(work & "template builtins list --raw")
+let listed = checked(desk & "template builtins list --raw")
 doAssert listed.contains("shared\t"), listed
 doAssert listed.contains("mine\t"), listed
 doAssert listed.contains("both\t"), listed
 
-let described = checked(work & "template builtins list")
+let described = checked(desk & "template builtins list")
 doAssert described.contains("only in the data root"), described
 doAssert described.contains("only in the user root"), described
 doAssert described.contains("the user version"), described
@@ -65,12 +65,12 @@ doAssert not described.contains("the data root version"),
     "a name declared in two roots should resolve to the later one only: " & described
 
 # `init` names every root it searched, so "which tree did that come from" is answerable.
-let initOut = checked(work & "init")
+let initOut = checked(desk & "init")
 doAssert initOut.contains(dataTemplates), initOut
 doAssert initOut.contains(userTemplates), initOut
 
 # --- common/ layers across roots ----------------------------------------------
-discard checked(work & "template apply mine " & quoteShell(outRoot) &
+discard checked(desk & "template apply mine " & quoteShell(outRoot) &
     " --name demo")
 doAssert readFile(outRoot / "own.txt").contains("mine own file")
 # Untouched by the user root, so the data root's copy is used.
@@ -80,21 +80,21 @@ doAssert readFile(outRoot / "OVERRIDE.md").contains("user version wins"),
     "a later root's common/ file should win: " & readFile(outRoot / "OVERRIDE.md")
 
 # --- an overridden template brings its own files, not the shadowed one's ------
-let bothOut = "/tmp/work-roots-both"
+let bothOut = "/tmp/desk-roots-both"
 removeDir(bothOut)
-discard checked(work & "template apply both " & quoteShell(bothOut) & " --name demo")
+discard checked(desk & "template apply both " & quoteShell(bothOut) & " --name demo")
 doAssert readFile(bothOut / "own.txt").contains("user version of both"),
     "the winning declaration's files should be used"
 
 # --- a template with no common/ anywhere still applies ------------------------
-let loneRoot = "/tmp/work-roots-lone"
-let loneOut = "/tmp/work-roots-lone-out"
+let loneRoot = "/tmp/desk-roots-lone"
+let loneOut = "/tmp/desk-roots-lone-out"
 resetDir(loneRoot)
 removeDir(loneOut)
 createDir(loneRoot / "solo")
 manifest(loneRoot / "solo", "solo", "no common anywhere")
 writeFile(loneRoot / "solo" / "only.txt", "just this")
-let lonePrefix = freshEnv("roots-lone") & "WORK_TEMPLATE_DIR=" &
+let lonePrefix = freshEnv("roots-lone") & "DESK_TEMPLATE_DIR=" &
     quoteShell(loneRoot) & " "
 discard checked(lonePrefix & quoteShell(Binary) & " init")
 discard checked(lonePrefix & quoteShell(Binary) & " template apply solo " &
@@ -102,22 +102,22 @@ discard checked(lonePrefix & quoteShell(Binary) & " template apply solo " &
 doAssert readFile(loneOut / "only.txt").contains("just this")
 
 # --- an absolute dir points outside every root --------------------------------
-let elsewhere = "/tmp/work-roots-elsewhere"
-let elsewhereOut = "/tmp/work-roots-elsewhere-out"
+let elsewhere = "/tmp/desk-roots-elsewhere"
+let elsewhereOut = "/tmp/desk-roots-elsewhere-out"
 resetDir(elsewhere)
 removeDir(elsewhereOut)
 writeFile(elsewhere / "file.txt", "from outside the roots")
-writeFile(cfgHome / "work" / "init.lua",
+writeFile(cfgHome / "desk" / "init.lua",
     """
-local work = require("work")
-work.template("outside", {
+local desk = require("desk")
+desk.template("outside", {
   description = "lives outside every root",
   language = "text",
   dir = """ & "\"" & elsewhere & "\"" & """,
 })
 """)
-discard checked(work & "init")
-discard checked(work & "template apply outside " & quoteShell(elsewhereOut) &
+discard checked(desk & "init")
+discard checked(desk & "template apply outside " & quoteShell(elsewhereOut) &
     " --name demo")
 doAssert readFile(elsewhereOut / "file.txt").contains("from outside the roots"),
     "an absolute dir should be taken as written"

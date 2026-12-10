@@ -1,4 +1,4 @@
--- work's build, as recipes. This file replaced the Makefile; there is no other.
+-- desk's build, as recipes. This file replaced the Makefile; there is no other.
 --
 --   make                 the recipes, with what each of them says it does
 --   make build           the shipping binary: static musl, runs anywhere
@@ -15,12 +15,12 @@ local make = oslo.make
 ---------------------------------------------------------------------------- what the build is
 
 -- One place holds the version: the nimble file, which nimble reads too.
-local VERSION = oslo.fs.read("work.nimble"):match('version%s*=%s*"([%d%.]+)"')
-assert(VERSION, "work.nimble is missing its version line")
+local VERSION = oslo.fs.read("desk.nimble"):match('version%s*=%s*"([%d%.]+)"')
+assert(VERSION, "desk.nimble is missing its version line")
 
-local NAME = "work"
-local BIN = "work"
-local ENTRY = "src/work.nim"
+local NAME = "desk"
+local BIN = "desk"
+local ENTRY = "src/desk.nim"
 local PREFIX = os.getenv("PREFIX") or (os.getenv("HOME") .. "/.local")
 
 -- Every Nim source this repository owns, which is what the formatter is pointed at.
@@ -59,7 +59,7 @@ local function grouped(n)
   return out
 end
 
--- Asked of the ELF, not assumed. work has two builds and only one of them ships, so a report that
+-- Asked of the ELF, not assumed. desk has two builds and only one of them ships, so a report that
 -- always claimed "static" would be wrong half the time -- and that is the half nobody notices
 -- until the binary is on a machine with a different libc.
 local function linkage(path)
@@ -104,7 +104,7 @@ make.recipe{ name = "version", desc = "what this checkout calls itself",
 -- then segfaults. The flake exports them as paths instead (see its buildEnv), and only this build
 -- is given them.
 --
--- WORK_LUA goes through `env` rather than the recipe's own environment so it reaches this compile
+-- DESK_LUA goes through `env` rather than the recipe's own environment so it reaches this compile
 -- and nothing after it: a test compiled against musl's Lua and linked to glibc is that same bug.
 local function nim_musl()
   local musl = os.getenv("MUSL_DEV") or ""
@@ -113,7 +113,7 @@ local function nim_musl()
          "the static build needs MUSL_DEV and LUA_MUSL from the dev shell: nix develop .#ci")
   -- `oslo.run` rather than `sh.env`: oslo answers some commands in rows instead of running them,
   -- and `env` is one of them -- so `sh.env(...)` returned happily having compiled nothing.
-  local built = oslo.run{ "env", "WORK_LUA=" .. lua, "nim", "c", "-d:release",
+  local built = oslo.run{ "env", "DESK_LUA=" .. lua, "nim", "c", "-d:release",
                           "--gcc.exe:" .. musl .. "/bin/musl-gcc",
                           "--gcc.linkerexe:" .. musl .. "/bin/musl-gcc",
                           "--passL:-static",
@@ -207,8 +207,8 @@ make.recipe{
   desc = "the suite, plus a release compile check",
   deps = { "test" },
   run = function()
-    sh.nim("c", "-d:release", "--out:/tmp/work-release-check", ENTRY)
-    sh.rm("-f", "/tmp/work-release-check")
+    sh.nim("c", "-d:release", "--out:/tmp/desk-release-check", ENTRY)
+    sh.rm("-f", "/tmp/desk-release-check")
   end,
 }
 
@@ -233,7 +233,7 @@ make.recipe{
   run = function()
     local unformatted = {}
     for _, path in ipairs(nim_files()) do
-      local scratch = "/tmp/work-nimpretty-" .. path:gsub("/", "-")
+      local scratch = "/tmp/desk-nimpretty-" .. path:gsub("/", "-")
       sh.cp(path, scratch)
       sh.nimpretty(scratch)
       if not oslo.run{ "cmp", "-s", path, scratch }.ok then
@@ -256,7 +256,7 @@ make.alias("v", "verify")
 make.recipe{
   name = "nix-build",
   desc = "build the Nix package",
-  run = function() sh.nix("build", "--accept-flake-config", ".#work") end,
+  run = function() sh.nix("build", "--accept-flake-config", ".#desk") end,
 }
 
 make.recipe{
@@ -274,15 +274,15 @@ make.recipe{
 }
 
 -- Templates are not carried inside the binary, so they have to reach the config directory to be
--- usable outside this checkout. $XDG_CONFIG_HOME/work/templates is the highest-priority root, so
--- what lands there is what work uses.
+-- usable outside this checkout. $XDG_CONFIG_HOME/desk/templates is the highest-priority root, so
+-- what lands there is what desk uses.
 --
--- Written through the config path rather than anywhere more specific: someone whose ~/.config/work
+-- Written through the config path rather than anywhere more specific: someone whose ~/.config/desk
 -- is a symlink into a dotfiles repo gets the files there, and someone with an ordinary directory
 -- gets them there. Neither case needs to be detected.
 make.recipe{
   name = "configs",
-  desc = "install config/ into $XDG_CONFIG_HOME/work",
+  desc = "install config/ into $XDG_CONFIG_HOME/desk",
   params = { { "--dest", desc = "somewhere other than the config directory" } },
   run = function(a)
     assert(oslo.run{ "sh", "-c", "command -v rsync", capture = true }.ok,
@@ -299,7 +299,7 @@ make.recipe{
     if not dest then
       local config = os.getenv("XDG_CONFIG_HOME")
       if not config or config == "" then config = os.getenv("HOME") .. "/.config" end
-      dest = config .. "/work"
+      dest = config .. "/desk"
     end
     sh.mkdir("-p", dest)
 

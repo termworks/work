@@ -1,11 +1,11 @@
 import std/[json, os, strutils]
 
-import ../src/work/agent_render
+import ../src/desk/agent_render
 import test_support
 
 compileBinary()
 
-let scratch = "/tmp/work-vault-test"
+let scratch = "/tmp/desk-vault-test"
 resetDir(scratch)
 
 block agentRendererUnit:
@@ -45,13 +45,13 @@ createDir(bareRemote)
 discard checked("GIT_CONFIG_GLOBAL=/dev/null git -C " & quoteShell(bareRemote) & " init -q --bare")
 
 let envA = freshEnv("vault-a")
-let homeA = "/tmp/work-vault-a-home"
+let homeA = "/tmp/desk-vault-a-home"
 createDir(homeA / ".claude")
 createDir(homeA / ".codex")
 createDir(homeA / ".agents")
 let targetsA = homeA / ".claude/skills:" & homeA / ".codex/skills:" & homeA /
     ".agents/skills"
-let wA = "WORK_SKILL_TARGETS=" & quoteShell(targetsA) & " " & work(envA)
+let wA = "DESK_SKILL_TARGETS=" & quoteShell(targetsA) & " " & desk(envA)
 
 discard checked(wA & "init --git " & quoteShell("file://" & bareRemote))
 discard checked(wA & "plan add v1 --project demo")
@@ -72,7 +72,7 @@ discard checked(wA & "agent pull")
 doAssert fileExists(homeA / ".claude/agents/reviewer.md")
 doAssert fileExists(homeA / ".codex/reviewer.config.toml")
 
-# Install a skill from a local git repo, update upstream, and run `work skill update`.
+# Install a skill from a local git repo, update upstream, and run `desk skill update`.
 let skillOrigin = scratch / "skill-origin"
 createDir(skillOrigin / "skills" / "sketch")
 writeFile(skillOrigin / "skills" / "sketch" / "SKILL.md",
@@ -105,11 +105,11 @@ doAssert "design.md" in searchOut, searchOut
 discard checked(wA & "sync")
 
 let envB = freshEnv("vault-b")
-let homeB = "/tmp/work-vault-b-home"
+let homeB = "/tmp/desk-vault-b-home"
 createDir(homeB / ".claude")
-let wB = "WORK_SKILL_TARGETS=" &
+let wB = "DESK_SKILL_TARGETS=" &
     quoteShell(homeB / ".claude/skills:" & homeB / ".agents/skills") &
-    " " & work(envB)
+    " " & desk(envB)
 
 discard checked(wB & "init --git " & quoteShell("file://" & bareRemote))
 discard checked(wB & "sync --pull")

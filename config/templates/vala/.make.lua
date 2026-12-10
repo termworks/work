@@ -11,7 +11,7 @@
 local make = oslo.make
 
 -- The name is fixed at generation time; the version comes from meson.build, the language's own
--- manifest and the file `veri` rewrites when `make release` cuts a version. One source, and it is not a file work invented.
+-- manifest and the file `veri` rewrites when `make release` cuts a version. One source, and it is not a file desk invented.
 local NAME = "{{kebab_name}}"
 local VERSION = ((oslo.fs.read("meson.build") or ""):match("version:%s*'([^']+)'")) or "0.0.0"
 local PREFIX = os.getenv("PREFIX") or (os.getenv("HOME") .. "/.local")
@@ -231,7 +231,7 @@ make.recipe{ name = "check", desc = "compile without running the tests",
 make.alias("vet", "check")
 
 -- Vala ships no formatter of its own. The recipes exist so `make verify` means the same thing in
--- every template work generates, and say so rather than pretending to have formatted something.
+-- every template desk generates, and say so rather than pretending to have formatted something.
 make.recipe{ name = "fmt", desc = "no formatter ships with vala",
              run = function() print("vala has no formatter; nothing to do") end }
 

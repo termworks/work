@@ -1,7 +1,7 @@
 # Data and backup
 
-Data is stored under `$XDG_DATA_HOME/work` or
-`~/.local/share/work`.
+Data is stored under `$XDG_DATA_HOME/desk` or
+`~/.local/share/desk`.
 
 Files:
 
@@ -12,8 +12,8 @@ Files:
 Backup and restore:
 
 ```sh
-work data backup create --path ./work-backup
-work data backup restore ./work-backup --force
-work data export --format json
-work data import ./work-backup --merge
+desk data backup create --path ./desk-backup
+desk data backup restore ./desk-backup --force
+desk data export --format json
+desk data import ./desk-backup --merge
 ```

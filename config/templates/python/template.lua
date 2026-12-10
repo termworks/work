@@ -1,9 +1,9 @@
-local work = require("work")
+local desk = require("desk")
 
 -- The template that made flavours worth having. Each one is a different way to get a Python
 -- environment, and each brings its own Nix packages and its own note about what `make setup` does.
 -- This used to be a `case` in Nim reached by comparing the template's name to "python".
-work.template("python", {
+desk.template("python", {
   description = "Python app with a pure Nix default and optional uv, pixi, or micromamba environments",
   language = "python",
   framework = "cli",

@@ -6,12 +6,12 @@ socket** per machine+interface, so the first connection stays open for ~60s and
 every later operation piggybacks on it (no repeated handshakes).
 
 ```sh
-work machine add lab 127.0.0.1:22:local --username "$USER"
-work machine add bastion 10.0.0.5:22:local --username ops \
+desk machine add lab 127.0.0.1:22:local --username "$USER"
+desk machine add bastion 10.0.0.5:22:local --username ops \
   --proxy-jump gate.example.com --forward-agent
-work machine ssh-config lab
-work machine connect lab --dry-run
-work machine check lab --ssh --timeout 2000
+desk machine ssh-config lab
+desk machine connect lab --dry-run
+desk machine check lab --ssh --timeout 2000
 ```
 
 ## Per-machine SSH options
@@ -26,19 +26,19 @@ generated `ssh-config`, and by `sync` (via rsync's `--rsh`).
 ## Commands
 
 ```sh
-work machine add NAME IP[:PORT][:IFACE]... [-u USER] [-k KEY] [-J PROXY] [-A]
-work machine set NAME [-u USER] [-k KEY] [-J PROXY] [-A|--no-forward-agent]
-work machine list [--raw] [--json]
-work machine info NAME
-work machine ssh-config [NAME]          # IdentitiesOnly, StrictHostKeyChecking
+desk machine add NAME IP[:PORT][:IFACE]... [-u USER] [-k KEY] [-J PROXY] [-A]
+desk machine set NAME [-u USER] [-k KEY] [-J PROXY] [-A|--no-forward-agent]
+desk machine list [--raw] [--json]
+desk machine info NAME
+desk machine ssh-config [NAME]          # IdentitiesOnly, StrictHostKeyChecking
                                        # accept-new, ControlMaster, ProxyJump…
-work machine check NAME [--ssh] [--timeout MS]   # TCP by default; --ssh = auth test
-work machine check --all [--ssh]
-work machine connect NAME [--interface IFACE] [--command CMD] [--dry-run]
-work machine host add/remove NAME IP[:PORT][:IFACE]
-work machine rename OLD NEW
-work machine pick
-work machine remove NAME
+desk machine check NAME [--ssh] [--timeout MS]   # TCP by default; --ssh = auth test
+desk machine check --all [--ssh]
+desk machine connect NAME [--interface IFACE] [--command CMD] [--dry-run]
+desk machine host add/remove NAME IP[:PORT][:IFACE]
+desk machine rename OLD NEW
+desk machine pick
+desk machine remove NAME
 ```
 
 The interface name (the third `IP:PORT:IFACE` field) must be `local` or a real
@@ -57,10 +57,10 @@ A machine can carry tags, and a tag is how a command names a group without listi
 stale the moment the fleet changes.
 
 ```sh
-work machine add gpu-1 10.0.0.5 --tag gpu --tag lab
-work machine tag gpu-1 cuda
-work machine untag gpu-1 lab
-work machine list                       # the Tags column
+desk machine add gpu-1 10.0.0.5 --tag gpu --tag lab
+desk machine tag gpu-1 cuda
+desk machine untag gpu-1 lab
+desk machine list                       # the Tags column
 ```
 
 Every command below takes `NAME`, `--tag TAG` (repeatable), or `--all`.
@@ -68,10 +68,10 @@ Every command below takes `NAME`, `--tag TAG` (repeatable), or `--all`.
 ## Running a command on machines
 
 ```sh
-work machine run lab -- uptime
-work machine run --tag gpu -- nvidia-smi --query-gpu=name --format=csv
-work machine run --all --timeout 5000 -- 'systemctl is-active docker'
-work machine run --tag gpu --quiet -- hostname | sort
+desk machine run lab -- uptime
+desk machine run --tag gpu -- nvidia-smi --query-gpu=name --format=csv
+desk machine run --all --timeout 5000 -- 'systemctl is-active docker'
+desk machine run --tag gpu --quiet -- hostname | sort
 ```
 
 Everything after `--` is handed to the remote shell as one string, so quoting is the remote's
@@ -89,9 +89,9 @@ passphrase fails and says so instead of quietly waiting on a prompt nobody can s
 ## What a machine is
 
 ```sh
-work machine facts --all              # collect once, then read from cache
-work machine facts --all --refresh    # ask again
-work machine facts lab --json
+desk machine facts --all              # collect once, then read from cache
+desk machine facts --all --refresh    # ask again
+desk machine facts lab --json
 ```
 
 One shell script per machine — os, kernel, arch, cpus, memory, disk, uptime — collected in a single
@@ -106,10 +106,10 @@ costs one round trip.
 ## Moving files
 
 ```sh
-work machine push ./dist/app lab:/srv/app/          # one or many sources
-work machine push ./config --tag web /etc/myapp/    # the same file to a group
-work machine pull lab:/var/log/app.log ./logs/
-work machine push --dry-run ./big lab:/srv/
+desk machine push ./dist/app lab:/srv/app/          # one or many sources
+desk machine push ./config --tag web /etc/myapp/    # the same file to a group
+desk machine pull lab:/var/log/app.log ./logs/
+desk machine push --dry-run ./big lab:/srv/
 ```
 
 rsync over the same SSH options everything else uses, so a transfer shares the ControlMaster socket
@@ -122,19 +122,19 @@ silently win.
 ## Port forwards you can name
 
 ```sh
-work machine tunnel add db lab --local 5433:localhost:5432
-work machine tunnel add www lab --remote 8080:localhost:80
-work machine tunnel add proxy lab --dynamic 1080
-work machine tunnel start db
-work machine tunnel list
-work machine tunnel stop db
+desk machine tunnel add db lab --local 5433:localhost:5432
+desk machine tunnel add www lab --remote 8080:localhost:80
+desk machine tunnel add proxy lab --dynamic 1080
+desk machine tunnel start db
+desk machine tunnel list
+desk machine tunnel stop db
 ```
 
 A forward is three numbers and a host, typed correctly, every time you want it. Naming one is the
 difference between remembering `-L 5433:localhost:5432` and typing `tunnel start db`.
 
 A tunnel gets its **own** ssh connection rather than the shared multiplexed one. With
-`ControlMaster` on, the forward is handed to the persistent master and the process work started
+`ControlMaster` on, the forward is handed to the persistent master and the process desk started
 exits — leaving a working tunnel that `list` reports as down and `stop` cannot stop.
 
 `--foreground` runs it in this terminal instead of the background, for when you want to watch it or
@@ -143,17 +143,17 @@ kill it with ctrl-c.
 ## An ssh config for everything else
 
 ```sh
-work machine ssh-config            # print it
-work machine ssh-config lab
-work machine ssh-config --write    # install it
+desk machine ssh-config            # print it
+desk machine ssh-config lab
+desk machine ssh-config --write    # install it
 ```
 
-`--write` puts every machine into `~/.ssh/work.config` and adds one `Include work.config` line at
+`--write` puts every machine into `~/.ssh/desk.config` and adds one `Include desk.config` line at
 the top of `~/.ssh/config`. After that, `ssh lab`, `scp file lab:/tmp`, `rsync`, and
-`git clone lab:/srv/repo.git` all work with no work in the way.
+`git clone lab:/srv/repo.git` all work with no desk in the way.
 
-Each machine gets a block for its bare name, pointing at the route work would take, and one per
-interface for reaching a specific route on purpose. The file is work's — it is rewritten whole, so
-change the machine with `work machine set` rather than editing it. The `Include` goes first because
+Each machine gets a block for its bare name, pointing at the route desk would take, and one per
+interface for reaching a specific route on purpose. The file is desk's — it is rewritten whole, so
+change the machine with `desk machine set` rather than editing it. The `Include` goes first because
 ssh takes the first value it sees for each option, so one added at the bottom loses to anything
 above it.

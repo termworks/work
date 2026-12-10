@@ -5,8 +5,8 @@ import test_support
 compileBinary()
 
 let envPrefix = freshEnv("discovery")
-let work = work(envPrefix)
-let root = "/tmp/work-discovery-root"
+let desk = desk(envPrefix)
+let root = "/tmp/desk-discovery-root"
 resetDir(root)
 
 createDir(root / "goapp")
@@ -20,39 +20,39 @@ createDir(root / "target")
 createDir(root / "target" / "ignored")
 writeFile(root / "target" / "ignored" / "Cargo.toml", "[package]\n")
 
-let shallow = checked(work & "project discover " & quoteShell(root) & " --depth 1")
+let shallow = checked(desk & "project discover " & quoteShell(root) & " --depth 1")
 doAssert shallow.contains("goapp")
 doAssert not shallow.contains("nimapp")
 doAssert not shallow.contains("ignored")
 
-let deep = checked(work & "project discover " & quoteShell(root) & " --depth 2")
+let deep = checked(desk & "project discover " & quoteShell(root) & " --depth 2")
 doAssert deep.contains("goapp")
 doAssert deep.contains("nimapp")
 doAssert not deep.contains("ignored")
 
-let json = checked(work & "project discover " & quoteShell(root) &
+let json = checked(desk & "project discover " & quoteShell(root) &
     " --json --depth 2")
 doAssert json.contains("\"name\": \"goapp\"")
 doAssert json.contains("\"language\": \"Nim\"")
 
-let dryRun = checked(work & "project import " & quoteShell(root) &
+let dryRun = checked(desk & "project import " & quoteShell(root) &
     " --dry-run --depth 2")
 doAssert dryRun.contains("Would import: goapp")
-let emptyList = checked(work & "project list --raw")
+let emptyList = checked(desk & "project list --raw")
 doAssert not emptyList.contains("goapp")
 
-let imported = checked(work & "project import " & quoteShell(root) & " --depth 2")
+let imported = checked(desk & "project import " & quoteShell(root) & " --depth 2")
 doAssert imported.contains("Imported: goapp")
 doAssert imported.contains("Imported: nimapp")
-let projectList = checked(work & "project list --raw")
+let projectList = checked(desk & "project list --raw")
 doAssert projectList.contains("goapp")
 doAssert projectList.contains("nimapp")
 
-let duplicateImport = checked(work & "project import " & quoteShell(root) &
+let duplicateImport = checked(desk & "project import " & quoteShell(root) &
     " --depth 2")
 doAssert duplicateImport.contains("Skipped duplicate: goapp")
 
-discard checked(work & "project --namespace alt import " & quoteShell(root) &
+discard checked(desk & "project --namespace alt import " & quoteShell(root) &
     " --depth 1")
-let altList = checked(work & "project --namespace alt list --raw")
+let altList = checked(desk & "project --namespace alt list --raw")
 doAssert altList.contains("goapp\talt")

@@ -1,6 +1,6 @@
 import std/os
 
-# Lua comes from nixpkgs (see flake.nix); nothing of it is vendored here. WORK_LUA picks which
+# Lua comes from nixpkgs (see flake.nix); nothing of it is vendored here. DESK_LUA picks which
 # build to link: the static release sets it to the musl one, and everything else falls back to the
 # glibc one the dev shell exports. Kept here rather than in the recipes so that `nimble test` and a
 # bare `nim c` get the same flags as `make build`.
@@ -9,7 +9,7 @@ import std/os
 # liblua.so and the linker prefers it -- which turned the release binary dynamic and was caught
 # only by the staticness check.
 let luaRoot = block:
-  let chosen = getEnv("WORK_LUA")
+  let chosen = getEnv("DESK_LUA")
   if chosen.len > 0: chosen else: getEnv("LUA_DEV")
 
 if luaRoot.len > 0:

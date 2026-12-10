@@ -1,6 +1,6 @@
 -- {{kebab_name}}'s directory environment. Loaded when you `cd` here, unloaded when you leave.
 --
--- Shared by every language work generates, so the paths below are a union: a directory that does
+-- Shared by every language desk generates, so the paths below are a union: a directory that does
 -- not exist in this project costs nothing. A language template can ship its own .env.lua, which
 -- wins over this one.
 

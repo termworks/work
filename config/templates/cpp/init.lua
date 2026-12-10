@@ -1,4 +1,4 @@
-local work = require("work")
+local desk = require("desk")
 
 -- This template is a logical unit, not just a pile of files. What it generates assumes the flake's
 -- dev shell: `.env.lua` brings it up and `.make.lua` runs the toolchain it provides.
@@ -20,21 +20,21 @@ local function build_tool(flavour)
   return "xmake"
 end
 
-work.on.check(function(ctx)
-  if work.sys.has("nix") then
+desk.on.check(function(ctx)
+  if desk.sys.has("nix") then
     return
   end
-  work.warn("nix is not installed, so the flake dev shell and .env.lua will not work here")
+  desk.warn("nix is not installed, so the flake dev shell and .env.lua will not work here")
 
   local missing = {}
   for _, tool in ipairs({ build_tool(ctx.flavour), "clang" }) do
-    if not work.sys.has(tool) then
+    if not desk.sys.has(tool) then
       missing[#missing + 1] = tool
     end
   end
   -- The static build wants a musl toolchain the flake exports; without nix there is none.
-  work.warn("  `make build` links against musl from the flake, which is not available here")
+  desk.warn("  `make build` links against musl from the flake, which is not available here")
   if #missing > 0 then
-    work.warn("  and these are not on $PATH either: " .. table.concat(missing, ", "))
+    desk.warn("  and these are not on $PATH either: " .. table.concat(missing, ", "))
   end
 end)

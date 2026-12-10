@@ -1,4 +1,4 @@
-local work = require("work")
+local desk = require("desk")
 
 -- Two build systems, one set of sources. The flavour decides which build file the project gets and
 -- which tools the dev shell brings; the sources in base/ do not know or care which one built them.
@@ -6,7 +6,7 @@ local work = require("work")
 -- Zig is deliberately not a flavour here. It can compile C and C++, but its build system assumes
 -- zig-as-compiler, and driving a host gcc or clang toolchain is not something it does -- which is
 -- the whole point of offering a choice of compiler. Zig stays the build system for Zig.
-work.template("cpp", {
+desk.template("cpp", {
   description = "C++ library starter with xmake or CMake, flake.nix, tests, and release hooks",
   language = "cpp",
   framework = "library",

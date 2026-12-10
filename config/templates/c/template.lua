@@ -1,4 +1,4 @@
-local work = require("work")
+local desk = require("desk")
 
 -- The same two build systems the C++ template offers, over C sources. gcc and clang are the
 -- compilers; the flavour is the build system, and `make config --toolchain clang` is the compiler.
@@ -6,7 +6,7 @@ local work = require("work")
 -- Zig is deliberately not a flavour. It compiles C perfectly well, but its build system assumes
 -- zig-as-compiler and does not drive a host gcc or clang -- which is exactly the choice this
 -- template exists to give. Zig stays the build system for Zig.
-work.template("c", {
+desk.template("c", {
   description = "C library starter with xmake or CMake, flake.nix, tests, and release hooks",
   language = "c",
   framework = "library",

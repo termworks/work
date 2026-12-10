@@ -1,6 +1,6 @@
-local work = require("work")
+local desk = require("desk")
 
-work.template("nim", {
+desk.template("nim", {
   description = "Nim CLI app with nimble, .make.lua, flake.nix, tests, and release hooks",
   language = "nim",
   framework = "cli",

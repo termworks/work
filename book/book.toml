@@ -2,7 +2,7 @@
 authors = ["Trim Bresilla"]
 language = "en"
 multilingual = false
-title = "work"
+title = "desk"
 
 [output.html]
 default-theme = "navy"

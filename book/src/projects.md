@@ -4,12 +4,12 @@ Projects are named paths with optional namespace, language, framework, tags,
 and timestamps.
 
 ```sh
-work project add api --path ~/code/api --language Go --tags service
-work project list --json
-work project info api
-work project set api --framework cobra
-work project discover ~/code --depth 2
-work project import ~/code --dry-run
+desk project add api --path ~/code/api --language Go --tags service
+desk project list --json
+desk project info api
+desk project set api --framework cobra
+desk project discover ~/code --depth 2
+desk project import ~/code --dry-run
 ```
 
 ## Where a project lives
@@ -19,12 +19,12 @@ they simply have no machine recorded — but once a project is somewhere else, e
 has two halves, and the registry answers both.
 
 ```sh
-work project add api --path /srv/api --machine lab
-work project set api --machine local        # move it back to this machine
-work project list                           # the Machine column
-work project list --machine lab             # only what is on lab
-work project list --local
-work machine list                           # every machine, and how many projects are on it
+desk project add api --path /srv/api --machine lab
+desk project set api --machine local        # move it back to this machine
+desk project list                           # the Machine column
+desk project list --machine lab             # only what is on lab
+desk project list --local
+desk machine list                           # every machine, and how many projects are on it
 ```
 
 ```
@@ -46,7 +46,7 @@ are not the same thing, and on a laptop that talks to five servers there will be
 So a project is addressed as `name`, or as `host:name` when the bare name is ambiguous:
 
 ```
-$ work where api
+$ desk where api
 'api' is on 2 machines: lab:api, local:api — name one of those instead
 ```
 
@@ -55,10 +55,10 @@ Both halves of that answer can be typed straight back in. `local:` names this ma
 ## Finding the projects on a machine
 
 ```sh
-work project discover ~/code --machine lab --depth 3        # look
-work project discover ~/code --machine lab --register       # and keep
-work project discover ~/code --all-machines --register
-work project discover ~/code --register                     # this machine
+desk project discover ~/code --machine lab --depth 3        # look
+desk project discover ~/code --machine lab --register       # and keep
+desk project discover ~/code --all-machines --register
+desk project discover ~/code --register                     # this machine
 ```
 
 One `find` per machine, run over ssh, all machines at once — a round trip per candidate directory
@@ -74,34 +74,34 @@ lose its projects.
 ## Getting into a project
 
 ```sh
-work ssh api                 # a shell in the project, wherever it is
-work ssh lab:api             # …on that machine specifically
-work ssh lab                 # just the machine
-work ssh lab:api -- 'git status'
-work ssh api --cd src        # start somewhere else
-work where api               # print the path (local) or the ssh command (remote)
+desk ssh api                 # a shell in the project, wherever it is
+desk ssh lab:api             # …on that machine specifically
+desk ssh lab                 # just the machine
+desk ssh lab:api -- 'git status'
+desk ssh api --cd src        # start somewhere else
+desk where api               # print the path (local) or the ssh command (remote)
 ```
 
-`work ssh` takes a machine or a project. On a remote project it opens a login shell already inside
+`desk ssh` takes a machine or a project. On a remote project it opens a login shell already inside
 the directory — one lookup and one `cd`, and it is the same command whether the project turns out to
 be here or three machines away. On a local project it is a shell in that directory.
 
-A bare name is read as a machine first, since `work ssh lab` reads as a machine; `--project` says
+A bare name is read as a machine first, since `desk ssh lab` reads as a machine; `--project` says
 otherwise and `host:name` is never ambiguous.
 
-`work where` prints instead of entering, which is what a shell function wants:
+`desk where` prints instead of entering, which is what a shell function wants:
 
 ```sh
-cd "$(work where api)"       # for a local project
+cd "$(desk where api)"       # for a local project
 ```
 
 ## What is uncommitted, everywhere
 
 ```sh
-work status                  # only what needs attention
-work status --all            # including the clean ones
-work status --machine lab
-work status --local
+desk status                  # only what needs attention
+desk status --all            # including the clean ones
+desk status --machine lab
+desk status --local
 ```
 
 One probe per machine, not per project — ten projects on one machine is one connection's worth of
@@ -110,7 +110,7 @@ repositories, and paths that have gone away:
 
 ```
 local
-  work              8 dirty   develop
+  desk              8 dirty   develop
   hexe              8 dirty  1 unpushed   develop
 lab
   drop              2 dirty   develop
@@ -118,7 +118,7 @@ lab
 
 Silence is the good outcome: a repository with nothing to say gets no line, so what is left on the
 screen is the list of things to deal with. `--all` adds the clean ones, and the "no upstream" note —
-kept out of the default because work generates projects with a repository and no remote, so it would
+kept out of the default because desk generates projects with a repository and no remote, so it would
 be true of every new project forever.
 
 ## Getting a project in
@@ -127,15 +127,15 @@ A repository URL already says where a project belongs, so being asked for a path
 asked to repeat what you just typed.
 
 ```sh
-work project clone termworks/work               # -> ~/code/github.com/termworks/work
-work project clone git@gitlab.com:group/app.git
-work project clone owner/repo --machine lab     # clone it on the server instead
-work project clone owner/repo --root /srv --branch develop
-work project adopt ~/old/checkout               # move it into the layout and register it
-work project adopt . --in-place                 # register where it already is
+desk project clone termworks/desk               # -> ~/code/github.com/termworks/desk
+desk project clone git@gitlab.com:group/app.git
+desk project clone owner/repo --machine lab     # clone it on the server instead
+desk project clone owner/repo --root /srv --branch develop
+desk project adopt ~/old/checkout               # move it into the layout and register it
+desk project adopt . --in-place                 # register where it already is
 ```
 
-The layout is `<root>/<host>/<owner>/<name>`, and `WORK_CODE_ROOT` sets the root (default
+The layout is `<root>/<host>/<owner>/<name>`, and `DESK_CODE_ROOT` sets the root (default
 `~/code`). The point of a layout is that two machines end up agreeing about where a project is
 without either being told — which is what makes a registry of projects across machines readable.
 

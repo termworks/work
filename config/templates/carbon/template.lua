@@ -1,9 +1,9 @@
-local work = require("work")
+local desk = require("desk")
 
 -- Carbon has no released toolchain in nixpkgs: upstream ships prebuilt nightlies and nothing else,
 -- so the dev shell builds one from the published tarball. The version and hash below are a pin --
 -- `make toolchain` moves them to the newest nightly.
-work.template("carbon", {
+desk.template("carbon", {
   description = "Carbon CLI app with .make.lua, flake.nix, tests, and release hooks",
   language = "carbon",
   framework = "cli",

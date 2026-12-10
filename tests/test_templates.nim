@@ -5,99 +5,99 @@ import test_support
 compileBinary()
 
 let envPrefix = freshEnv("templates")
-let work = work(envPrefix)
+let desk = desk(envPrefix)
 
-let templateRoot = "/tmp/work-templates-template"
-let targetRoot = "/tmp/work-templates-target"
+let templateRoot = "/tmp/desk-templates-template"
+let targetRoot = "/tmp/desk-templates-target"
 resetDir(templateRoot)
 removeDir(targetRoot)
 
 writeFile(templateRoot / "README.md", "hello {{PROJECT_NAME}} {{project-name}}")
 writeFile(templateRoot / "snake.txt", "{{snake_name}} {{NAME}}")
 
-discard checked(work & "template add base --description sample --path " &
+discard checked(desk & "template add base --description sample --path " &
     quoteShell(templateRoot) & " --language go")
 
-let inferredTarget = "/tmp/work-smart-project"
+let inferredTarget = "/tmp/desk-smart-project"
 removeDir(inferredTarget)
-discard checked(work & "template apply base " & quoteShell(inferredTarget))
+discard checked(desk & "template apply base " & quoteShell(inferredTarget))
 doAssert dirExists(inferredTarget)
 doAssert readFile(inferredTarget / "README.md") ==
-    "hello work-smart-project work-smart-project"
+    "hello desk-smart-project desk-smart-project"
 
-let existingTarget = "/tmp/work-existing-template-target"
+let existingTarget = "/tmp/desk-existing-template-target"
 resetDir(existingTarget)
-let existingWithoutName = run(work & "template apply base " & quoteShell(
+let existingWithoutName = run(desk & "template apply base " & quoteShell(
     existingTarget))
 doAssert existingWithoutName.code != 0
 doAssert existingWithoutName.output.contains("already exists")
 doAssert existingWithoutName.output.contains("--name PROJECT_NAME")
 doAssert not fileExists(existingTarget / "README.md")
-discard checked(work & "template apply base " & quoteShell(existingTarget) &
+discard checked(desk & "template apply base " & quoteShell(existingTarget) &
     " --name existing_project")
 doAssert readFile(existingTarget / "README.md") ==
     "hello existing_project existing-project"
 
-let dotTarget = "/tmp/work-dot-template-target"
+let dotTarget = "/tmp/desk-dot-template-target"
 resetDir(dotTarget)
-let dotWithoutName = run("cd " & quoteShell(dotTarget) & " && " & work &
+let dotWithoutName = run("cd " & quoteShell(dotTarget) & " && " & desk &
     "template apply base .")
 doAssert dotWithoutName.code != 0
 doAssert dotWithoutName.output.contains("Target path '.' already exists")
 doAssert dotWithoutName.output.contains("--name PROJECT_NAME")
-discard checked("cd " & quoteShell(dotTarget) & " && " & work &
+discard checked("cd " & quoteShell(dotTarget) & " && " & desk &
     "template apply base . --name dot_project")
 doAssert readFile(dotTarget / "README.md") == "hello dot_project dot-project"
 
-let dryRunTarget = "/tmp/work-templates-dry-run"
+let dryRunTarget = "/tmp/desk-templates-dry-run"
 removeDir(dryRunTarget)
-let dryRun = checked(work & "template apply base " & quoteShell(dryRunTarget) &
+let dryRun = checked(desk & "template apply base " & quoteShell(dryRunTarget) &
     " --name sample_app --dry-run")
 doAssert dryRun.contains("Copy files:")
 doAssert dryRun.contains("README.md")
 doAssert not dirExists(dryRunTarget)
 
-discard checked(work & "template apply base " & quoteShell(targetRoot) &
+discard checked(desk & "template apply base " & quoteShell(targetRoot) &
     " --name sample_app")
 doAssert readFile(targetRoot / "README.md") == "hello sample_app sample-app"
 doAssert readFile(targetRoot / "snake.txt") == "sample_app SAMPLE_APP"
 
-let conflict = run(work & "template apply base " & quoteShell(targetRoot) &
+let conflict = run(desk & "template apply base " & quoteShell(targetRoot) &
     " --name sample_app")
 doAssert conflict.code != 0
 doAssert conflict.output.contains("Conflicts:")
 
 writeFile(targetRoot / "README.md", "old")
-discard checked(work & "template apply base " & quoteShell(targetRoot) &
+discard checked(desk & "template apply base " & quoteShell(targetRoot) &
     " --name sample_app --skip-existing")
 doAssert readFile(targetRoot / "README.md") == "old"
 
-discard checked(work & "template apply base " & quoteShell(targetRoot) &
+discard checked(desk & "template apply base " & quoteShell(targetRoot) &
     " --name sample_app --force")
 doAssert readFile(targetRoot / "README.md") == "hello sample_app sample-app"
 
 writeFile(templateRoot / "binary.bin", "abc\0{{PROJECT_NAME}}")
-let binaryOutput = checked(work & "template apply base " & quoteShell(
+let binaryOutput = checked(desk & "template apply base " & quoteShell(
     targetRoot) & " --name sample_app --force")
 doAssert binaryOutput.contains("Skipped placeholder replacements:")
 doAssert readFile(targetRoot / "binary.bin") == "abc\0{{PROJECT_NAME}}"
 
-discard checked(work & "template set base --description updated --language nim " &
+discard checked(desk & "template set base --description updated --language nim " &
     "--framework cli --path " & quoteShell(templateRoot))
-let updatedTemplate = checked(work & "template info base")
+let updatedTemplate = checked(desk & "template info base")
 doAssert updatedTemplate.contains("Description: updated")
 doAssert updatedTemplate.contains("Language: nim")
 doAssert updatedTemplate.contains("Framework: cli")
 
-discard checked(work & "template tag add base tui")
-discard checked(work & "template tag add base tui")
-let taggedTemplate = checked(work & "template info base")
+discard checked(desk & "template tag add base tui")
+discard checked(desk & "template tag add base tui")
+let taggedTemplate = checked(desk & "template info base")
 doAssert taggedTemplate.contains("Tags: tui")
-discard checked(work & "template tag remove base tui")
-let untaggedTemplate = checked(work & "template info base")
+discard checked(desk & "template tag remove base tui")
+let untaggedTemplate = checked(desk & "template info base")
 doAssert untaggedTemplate.contains("Tags: None")
 
-let builtins = checked(work & "template builtins --raw")
+let builtins = checked(desk & "template builtins --raw")
 doAssert builtins.contains("go\tgo\t")
 doAssert builtins.contains("zig\tzig\t")
 doAssert builtins.contains("nim\tnim\t")
@@ -115,24 +115,24 @@ doAssert builtins.contains("d\td\t")
 doAssert builtins.contains("python\tpython\t")
 doAssert builtins.contains("carbon\tcarbon\t")
 doAssert builtins.contains("mojo\tmojo\t")
-let builtinDisplay = checked(work & "template builtins list")
+let builtinDisplay = checked(desk & "template builtins list")
 doAssert builtinDisplay.contains("nix (default), uv, pixi, micromamba")
-discard checked(work & "template builtins install")
-let builtinRegistry = checked(work & "template list --raw")
+discard checked(desk & "template builtins install")
+let builtinRegistry = checked(desk & "template list --raw")
 doAssert builtinRegistry.contains("go\tgo\t")
 doAssert builtinRegistry.contains("zig\tzig\t")
 doAssert builtinRegistry.contains("nim\tnim\t")
 doAssert builtinRegistry.contains("rust\trust\t")
 doAssert builtinRegistry.contains("cpp\tcpp\t")
 doAssert builtinRegistry.contains("python\tpython\t")
-let pythonInfo = checked(work & "template info python")
+let pythonInfo = checked(desk & "template info python")
 doAssert pythonInfo.contains("Flavours: nix (default), uv, pixi, micromamba")
-let templateHelp = checked(work & "template")
+let templateHelp = checked(desk & "template")
 doAssert templateHelp.contains("--flavour FLAVOUR")
 
-let builtinTarget = "/tmp/work-templates-builtin-nim"
+let builtinTarget = "/tmp/desk-templates-builtin-nim"
 removeDir(builtinTarget)
-discard checked(work & "template apply nim " & quoteShell(builtinTarget) &
+discard checked(desk & "template apply nim " & quoteShell(builtinTarget) &
     " --name sample_app")
 doAssert fileExists(builtinTarget / "sample_app.nimble")
 doAssert fileExists(builtinTarget / "src" / "sample_app.nim")
@@ -143,9 +143,9 @@ doAssert readFile(builtinTarget / "src" / "sample_app.nim").contains(
 doAssert readFile(builtinTarget / "README.md").contains("Small Nim starter")
 doAssert readFile(builtinTarget / "flake.nix").contains("pkgs.nim")
 
-let rustTarget = "/tmp/work-templates-builtin-rust"
+let rustTarget = "/tmp/desk-templates-builtin-rust"
 removeDir(rustTarget)
-discard checked(work & "template apply rust " & quoteShell(rustTarget) &
+discard checked(desk & "template apply rust " & quoteShell(rustTarget) &
     " --name sample_app")
 doAssert fileExists(rustTarget / "Cargo.toml")
 doAssert fileExists(rustTarget / "src" / "lib.rs")
@@ -156,9 +156,9 @@ doAssert readFile(rustTarget / "examples" / "main.rs").contains(
 doAssert readFile(rustTarget / "flake.nix").contains("pkgs.cargo")
 
 # C++ defaults to the xmake flavour: the sources come from base/, the build file from the flavour.
-let cppTarget = "/tmp/work-templates-builtin-cpp"
+let cppTarget = "/tmp/desk-templates-builtin-cpp"
 removeDir(cppTarget)
-discard checked(work & "template apply cpp " & quoteShell(cppTarget) &
+discard checked(desk & "template apply cpp " & quoteShell(cppTarget) &
     " --name sample_app")
 doAssert fileExists(cppTarget / "xmake.lua")
 doAssert not fileExists(cppTarget / "CMakeLists.txt")
@@ -178,9 +178,9 @@ doAssert readFile(cppTarget / "flake.nix").contains("MUSL_CC = pkgs.pkgsMusl.std
 doAssert readFile(cppTarget / "flake.nix").contains("MUSL_CLANG = pkgs.musl.dev")
 
 # The cmake flavour swaps the build file and the dev shell, and nothing else.
-let cppCmakeTarget = "/tmp/work-templates-builtin-cpp-cmake"
+let cppCmakeTarget = "/tmp/desk-templates-builtin-cpp-cmake"
 removeDir(cppCmakeTarget)
-discard checked(work & "template apply cpp " & quoteShell(cppCmakeTarget) &
+discard checked(desk & "template apply cpp " & quoteShell(cppCmakeTarget) &
     " --name sample_app --flavour cmake")
 doAssert fileExists(cppCmakeTarget / "CMakeLists.txt")
 doAssert not fileExists(cppCmakeTarget / "xmake.lua")
@@ -191,9 +191,9 @@ doAssert readFile(cppCmakeTarget / "flake.nix").contains("pkgs.cmake")
 doAssert readFile(cppCmakeTarget / ".make.lua").contains("sh.cmake(")
 
 # C is the same pair of build systems over C sources.
-let cTarget = "/tmp/work-templates-builtin-c"
+let cTarget = "/tmp/desk-templates-builtin-c"
 removeDir(cTarget)
-discard checked(work & "template apply c " & quoteShell(cTarget) &
+discard checked(desk & "template apply c " & quoteShell(cTarget) &
     " --name sample_app")
 doAssert fileExists(cTarget / "xmake.lua")
 doAssert readFile(cTarget / "xmake.lua").contains("set_languages(\"c17\")")
@@ -205,17 +205,17 @@ doAssert readFile(cTarget / ".make.lua").contains(
     "DEFAULT_TOOLCHAIN = \"clang\""),
     "C should default to clang, which musl-clang supports"
 
-let cCmakeTarget = "/tmp/work-templates-builtin-c-cmake"
+let cCmakeTarget = "/tmp/desk-templates-builtin-c-cmake"
 removeDir(cCmakeTarget)
-discard checked(work & "template apply c " & quoteShell(cCmakeTarget) &
+discard checked(desk & "template apply c " & quoteShell(cCmakeTarget) &
     " --name sample_app --flavour cmake")
 doAssert fileExists(cCmakeTarget / "CMakeLists.txt")
 doAssert readFile(cCmakeTarget / "flake.nix").contains("pkgs.cmake")
 
 # V is its own compiler and build system, so it has no flavour to choose.
-let vTarget = "/tmp/work-templates-builtin-v"
+let vTarget = "/tmp/desk-templates-builtin-v"
 removeDir(vTarget)
-discard checked(work & "template apply v " & quoteShell(vTarget) &
+discard checked(desk & "template apply v " & quoteShell(vTarget) &
     " --name sample_app")
 doAssert fileExists(vTarget / "v.mod")
 doAssert fileExists(vTarget / "src" / "main.v")
@@ -225,9 +225,9 @@ doAssert readFile(vTarget / "flake.nix").contains("pkgs.vlang")
 doAssert readFile(vTarget / ".make.lua").contains("sh.v(")
 
 # D builds with dub; the compiler is a choice rather than a flavour.
-let dTarget = "/tmp/work-templates-builtin-d"
+let dTarget = "/tmp/desk-templates-builtin-d"
 removeDir(dTarget)
-discard checked(work & "template apply d " & quoteShell(dTarget) &
+discard checked(desk & "template apply d " & quoteShell(dTarget) &
     " --name sample_app")
 doAssert fileExists(dTarget / "dub.json")
 doAssert fileExists(dTarget / "source" / "app.d")
@@ -238,13 +238,13 @@ doAssert readFile(dTarget / ".make.lua").contains("sh.dub(")
 doAssert readFile(dTarget / ".make.lua").contains("ldc2, dmd or gdc")
 
 # Zig is a build system as well as a language, but only for Zig: it is not a C or C++ flavour.
-let cppZig = run(work & "template apply cpp /tmp/work-cpp-zig --name x --flavour zig")
+let cppZig = run(desk & "template apply cpp /tmp/desk-cpp-zig --name x --flavour zig")
 doAssert cppZig.code != 0
 doAssert cppZig.output.contains("Unknown flavour"), cppZig.output
 
-let pythonTarget = "/tmp/work-templates-builtin-python"
+let pythonTarget = "/tmp/desk-templates-builtin-python"
 removeDir(pythonTarget)
-let pythonOutput = checked(work & "template apply python " & quoteShell(
+let pythonOutput = checked(desk & "template apply python " & quoteShell(
     pythonTarget) & " --name sample_app")
 doAssert pythonOutput.contains("flavour: nix")
 doAssert fileExists(pythonTarget / "pyproject.toml")
@@ -264,9 +264,9 @@ doAssert readFile(pythonTarget / ".make.lua").contains(
 doAssert readFile(pythonTarget / "README.md").contains(
     "No virtual environment is created")
 
-let pythonUvTarget = "/tmp/work-templates-builtin-python-uv"
+let pythonUvTarget = "/tmp/desk-templates-builtin-python-uv"
 removeDir(pythonUvTarget)
-discard checked(work & "template apply python " & quoteShell(pythonUvTarget) &
+discard checked(desk & "template apply python " & quoteShell(pythonUvTarget) &
     " --name sample_app --flavour uv")
 doAssert readFile(pythonUvTarget / "flake.nix").contains("pkgs.uv")
 doAssert readFile(pythonUvTarget / "flake.nix").contains("pkgs.python3")
@@ -275,18 +275,18 @@ doAssert readFile(pythonUvTarget / ".make.lua").contains(
     "uv owns the local .venv")
 doAssert readFile(pythonUvTarget / "README.md").contains("local `.venv`")
 
-let pythonPixiTarget = "/tmp/work-templates-builtin-python-pixi"
+let pythonPixiTarget = "/tmp/desk-templates-builtin-python-pixi"
 removeDir(pythonPixiTarget)
-discard checked(work & "template apply python " & quoteShell(pythonPixiTarget) &
+discard checked(desk & "template apply python " & quoteShell(pythonPixiTarget) &
     " --name sample_app --flavour=pixi")
 doAssert readFile(pythonPixiTarget / "flake.nix").contains("pkgs.pixi")
 doAssert fileExists(pythonPixiTarget / "pixi.toml")
 doAssert readFile(pythonPixiTarget / ".make.lua").contains("sh.pixi(\"install\")")
 
 let pythonMicromambaTarget =
-  "/tmp/work-templates-builtin-python-micromamba"
+  "/tmp/desk-templates-builtin-python-micromamba"
 removeDir(pythonMicromambaTarget)
-discard checked(work & "template apply python " & quoteShell(
+discard checked(desk & "template apply python " & quoteShell(
     pythonMicromambaTarget) & " --name sample_app --flavor micromamba")
 doAssert readFile(pythonMicromambaTarget / "flake.nix").contains(
     "pkgs.micromamba")
@@ -294,17 +294,17 @@ doAssert fileExists(pythonMicromambaTarget / "environment.yml")
 doAssert readFile(pythonMicromambaTarget / ".make.lua").contains(
     "sh.micromamba(\"env\", \"update\"")
 
-let unknownFlavour = run(work & "template apply python /tmp/work-python-bad " &
+let unknownFlavour = run(desk & "template apply python /tmp/desk-python-bad " &
     "--flavour conda")
 doAssert unknownFlavour.code != 0
 doAssert unknownFlavour.output.contains("Unknown flavour 'conda'")
-let unsupportedFlavour = run(work & "template apply nim /tmp/work-nim-uv " &
+let unsupportedFlavour = run(desk & "template apply nim /tmp/desk-nim-uv " &
     "--flavour uv")
 doAssert unsupportedFlavour.code != 0
 doAssert unsupportedFlavour.output.contains("does not support flavours")
 
-let initDataHome = "/tmp/work-init-data"
-let initHome = "/tmp/work-init-home"
+let initDataHome = "/tmp/desk-init-data"
+let initHome = "/tmp/desk-init-home"
 removeDir(initDataHome)
 removeDir(initHome)
 createDir(initDataHome)
@@ -314,13 +314,13 @@ let initPrefix = "XDG_DATA_HOME=" & quoteShell(initDataHome) & " HOME=" &
 # Templates are not carried inside the binary any more, so init registers whatever tree it can
 # reach rather than writing one out. Here that is the repository's own config/templates/, via the cwd.
 let initOutput = checked(initPrefix & quoteShell(Binary) & " init")
-doAssert initOutput.contains("Initialized work data")
+doAssert initOutput.contains("Initialized desk data")
 doAssert initOutput.contains("Declared: 17"), initOutput
 
 # A reachable tree that declares nothing is reported, not treated as a failure.
-let emptyRoot = "/tmp/work-init-empty-templates"
+let emptyRoot = "/tmp/desk-init-empty-templates"
 resetDir(emptyRoot)
-let bareInit = checked("WORK_TEMPLATE_DIR=" & quoteShell(emptyRoot) & " " &
+let bareInit = checked("DESK_TEMPLATE_DIR=" & quoteShell(emptyRoot) & " " &
     initPrefix & quoteShell(Binary) & " init")
 doAssert bareInit.contains("Declared: 0"), bareInit
 let initializedTemplates = checked(initPrefix & quoteShell(Binary) &
@@ -332,41 +332,41 @@ doAssert initializedTemplates.contains("rust\trust\t")
 doAssert initializedTemplates.contains("cpp\tcpp\t")
 doAssert initializedTemplates.contains("python\tpython\t")
 
-discard checked(work & "template rename base renamed")
-let renamedTemplate = checked(work & "template info renamed")
+discard checked(desk & "template rename base renamed")
+let renamedTemplate = checked(desk & "template info renamed")
 doAssert renamedTemplate.contains("Template: renamed")
-discard checked(work & "template add other --description other --path " &
+discard checked(desk & "template add other --description other --path " &
     quoteShell(templateRoot))
-let duplicateRename = run(work & "template rename renamed other")
+let duplicateRename = run(desk & "template rename renamed other")
 doAssert duplicateRename.code != 0
 doAssert duplicateRename.output.contains("already exists")
-let badTemplatePath = run(work & "template set renamed --path /tmp/work-missing-template")
+let badTemplatePath = run(desk & "template set renamed --path /tmp/desk-missing-template")
 doAssert badTemplatePath.code != 0
 doAssert badTemplatePath.output.contains("does not exist")
 
-let linkTemplate = "/tmp/work-templates-link-template"
-let linkTarget = "/tmp/work-templates-link-target"
-let outside = "/tmp/work-templates-outside.txt"
+let linkTemplate = "/tmp/desk-templates-link-template"
+let linkTarget = "/tmp/desk-templates-link-target"
+let outside = "/tmp/desk-templates-outside.txt"
 resetDir(linkTemplate)
 removeDir(linkTarget)
 writeFile(outside, "outside")
 createSymlink(outside, linkTemplate / "outside-link")
-discard checked(work & "template add links --description links --path " &
+discard checked(desk & "template add links --description links --path " &
     quoteShell(linkTemplate))
 
-let blockedLink = run(work & "template apply links " & quoteShell(linkTarget))
+let blockedLink = run(desk & "template apply links " & quoteShell(linkTarget))
 doAssert blockedLink.code != 0
 doAssert blockedLink.output.contains("Template contains symlinks")
 
-discard checked(work & "template apply links " & quoteShell(linkTarget) &
+discard checked(desk & "template apply links " & quoteShell(linkTarget) &
     " --allow-symlinks")
 doAssert expandSymlink(linkTarget / "outside-link") == outside
 
-discard checked(work & "template remove renamed")
-discard checked(work & "template remove other")
-discard checked(work & "template remove links")
+discard checked(desk & "template remove renamed")
+discard checked(desk & "template remove other")
+discard checked(desk & "template remove links")
 
-let missing = run(work & "template info renamed")
+let missing = run(desk & "template info renamed")
 doAssert missing.code != 0
 
 # --- every bundled template carries logic of its own --------------------------
@@ -376,11 +376,11 @@ for name in ["c", "c3", "carbon", "cpp", "crystal", "d", "go", "haskell", "mojo"
              "nim", "ocaml", "odin", "python", "rust", "v", "vala", "zig"]:
   let logic = "config" / "templates" / name / "init.lua"
   doAssert fileExists(logic), name & " should carry an init.lua: " & logic
-  doAssert readFile(logic).contains("work.on.check"),
+  doAssert readFile(logic).contains("desk.on.check"),
       name & "'s init.lua should register a check"
 
 # Applying on a machine without nix says so, and names what is missing.
-let noNixTarget = "/tmp/work-templates-no-nix"
+let noNixTarget = "/tmp/desk-templates-no-nix"
 removeDir(noNixTarget)
 let withoutNix = run("PATH=/usr/bin:/bin " & envPrefix & quoteShell(Binary) &
     " template apply go " & quoteShell(noNixTarget) & " --name sample_app")
@@ -393,9 +393,9 @@ doAssert fileExists(noNixTarget / "flake.nix"),
 doAssert not fileExists(noNixTarget / "init.lua")
 
 # --- Haskell needs a PascalCase module name, which the raw project name is not ---
-let hsTarget = "/tmp/work-templates-builtin-haskell"
+let hsTarget = "/tmp/desk-templates-builtin-haskell"
 removeDir(hsTarget)
-discard checked(work & "template apply haskell " & quoteShell(hsTarget) &
+discard checked(desk & "template apply haskell " & quoteShell(hsTarget) &
     " --name sample_app")
 doAssert fileExists(hsTarget / "src" / "SampleApp.hs"),
     "{{PascalName}} should render a module name Haskell will accept"
@@ -403,9 +403,9 @@ doAssert readFile(hsTarget / "src" / "SampleApp.hs").contains("module SampleApp"
 doAssert readFile(hsTarget / "sample-app.cabal").contains("exposed-modules:  SampleApp")
 doAssert readFile(hsTarget / "flake.nix").contains("pkgs.ghc")
 
-let odinTarget = "/tmp/work-templates-builtin-odin"
+let odinTarget = "/tmp/desk-templates-builtin-odin"
 removeDir(odinTarget)
-discard checked(work & "template apply odin " & quoteShell(odinTarget) &
+discard checked(desk & "template apply odin " & quoteShell(odinTarget) &
     " --name sample_app")
 doAssert fileExists(odinTarget / "src" / "main.odin")
 doAssert fileExists(odinTarget / "src" / "main_test.odin")
@@ -415,9 +415,9 @@ doAssert readFile(odinTarget / "flake.nix").contains("pkgs.odin")
 doAssert not readFile(odinTarget / "flake.nix").contains("pkgs.ols")
 
 # Crystal compiles to a native binary, so it belongs here with the rest.
-let crTarget = "/tmp/work-templates-builtin-crystal"
+let crTarget = "/tmp/desk-templates-builtin-crystal"
 removeDir(crTarget)
-discard checked(work & "template apply crystal " & quoteShell(crTarget) &
+discard checked(desk & "template apply crystal " & quoteShell(crTarget) &
     " --name sample_app")
 doAssert fileExists(crTarget / "shard.yml")
 doAssert fileExists(crTarget / "src" / "sample_app.cr")
@@ -425,9 +425,9 @@ doAssert fileExists(crTarget / "spec" / "sample_app_spec.cr")
 doAssert readFile(crTarget / "src" / "sample_app.cr").contains("module SampleApp")
 doAssert readFile(crTarget / "flake.nix").contains("pkgs.crystal")
 
-let c3Target = "/tmp/work-templates-builtin-c3"
+let c3Target = "/tmp/desk-templates-builtin-c3"
 removeDir(c3Target)
-discard checked(work & "template apply c3 " & quoteShell(c3Target) &
+discard checked(desk & "template apply c3 " & quoteShell(c3Target) &
     " --name sample_app")
 doAssert fileExists(c3Target / "project.json")
 doAssert fileExists(c3Target / "src" / "main.c3")
@@ -439,9 +439,9 @@ doAssert readFile(c3Target / "flake.nix").contains("pkgs.c3c")
 
 # OCaml derives a module name by upper-casing only the first letter of the filename, so the
 # PascalCase placeholder is the wrong shape here and {{Snake_name}} is the right one.
-let mlTarget = "/tmp/work-templates-builtin-ocaml"
+let mlTarget = "/tmp/desk-templates-builtin-ocaml"
 removeDir(mlTarget)
-discard checked(work & "template apply ocaml " & quoteShell(mlTarget) &
+discard checked(desk & "template apply ocaml " & quoteShell(mlTarget) &
     " --name sample_app")
 doAssert fileExists(mlTarget / "lib" / "sample_app.ml")
 doAssert readFile(mlTarget / "bin" / "main.ml").contains("Sample_app."),
@@ -449,9 +449,9 @@ doAssert readFile(mlTarget / "bin" / "main.ml").contains("Sample_app."),
 doAssert readFile(mlTarget / "flake.nix").contains("pkgs.ocaml")
 
 # Vala compiles through C, so the dev shell needs a C compiler as well as valac.
-let valaTarget = "/tmp/work-templates-builtin-vala"
+let valaTarget = "/tmp/desk-templates-builtin-vala"
 removeDir(valaTarget)
-discard checked(work & "template apply vala " & quoteShell(valaTarget) &
+discard checked(desk & "template apply vala " & quoteShell(valaTarget) &
     " --name sample_app")
 doAssert fileExists(valaTarget / "meson.build")
 doAssert fileExists(valaTarget / "src" / "sample_app.vala")
@@ -464,9 +464,9 @@ doAssert readFile(valaTarget / "flake.nix").contains("pkgs.gcc"),
 # Both compilers are published as prebuilt archives and neither is in nixpkgs, so the template
 # declares the derivation that unpacks one. That is the whole reason `nix_packages` is free-form
 # Nix text rather than a list of package names.
-let carbonTarget = "/tmp/work-templates-builtin-carbon"
+let carbonTarget = "/tmp/desk-templates-builtin-carbon"
 removeDir(carbonTarget)
-discard checked(work & "template apply carbon " & quoteShell(carbonTarget) &
+discard checked(desk & "template apply carbon " & quoteShell(carbonTarget) &
     " --name sample_app")
 doAssert fileExists(carbonTarget / "src" / "main.carbon")
 doAssert fileExists(carbonTarget / "src" / "lib.carbon")
@@ -481,9 +481,9 @@ doAssert carbonFlake.contains("nightly"), "the Carbon toolchain is pinned to a n
 # The pin is what `make toolchain` moves, so both lines it rewrites have to be there to find.
 doAssert carbonFlake.contains("hash = \"sha256-"), carbonFlake
 
-let mojoTarget = "/tmp/work-templates-builtin-mojo"
+let mojoTarget = "/tmp/desk-templates-builtin-mojo"
 removeDir(mojoTarget)
-discard checked(work & "template apply mojo " & quoteShell(mojoTarget) &
+discard checked(desk & "template apply mojo " & quoteShell(mojoTarget) &
     " --name sample_app")
 doAssert fileExists(mojoTarget / "src" / "main.mojo")
 doAssert fileExists(mojoTarget / "src" / "main_test.mojo")
@@ -496,7 +496,7 @@ doAssert mojoFlake.contains("MODULAR_HOME"),
     "the compiler needs a writable MODULAR_HOME, which the store path is not"
 
 # --- a generated project keeps its version where its language already keeps it ---
-# There is no version file of work's own: `veri`, the bumper behind `make release`, reads each
+# There is no version file of desk's own: `veri`, the bumper behind `make release`, reads each
 # language's own manifest, and a file invented here would be one more copy for nothing to update.
 for name in ["c", "c3", "carbon", "cpp", "crystal", "d", "go", "haskell", "mojo",
              "nim", "ocaml", "odin", "python", "rust", "v", "vala", "zig"]:
@@ -516,9 +516,9 @@ for recipes in walkDirRec("config" / "templates"):
       "git\", \"describe\""), recipes & " should read a version from somewhere"
 
 # The version each template reports is the one its own manifest carries.
-let verTarget = "/tmp/work-templates-version"
+let verTarget = "/tmp/desk-templates-version"
 removeDir(verTarget)
-discard checked(work & "template apply rust " & quoteShell(verTarget) & " --name sample_app")
+discard checked(desk & "template apply rust " & quoteShell(verTarget) & " --name sample_app")
 doAssert readFile(verTarget / "Cargo.toml").contains("version = \"0.1.0\"")
 doAssert not fileExists(verTarget / "PROJECT"),
     "a generated project should have no PROJECT file"
@@ -526,9 +526,9 @@ doAssert not fileExists(verTarget / "PROJECT"),
 # --- a generated project arrives under version control ------------------------
 # The recipes assume it: `make release` runs git-rel, which works on `develop` and nowhere else, so
 # a project that is only loose files is one `git flow init` short of its own release recipe.
-let repoTarget = "/tmp/work-templates-repo"
+let repoTarget = "/tmp/desk-templates-repo"
 removeDir(repoTarget)
-let repoOut = checked(work & "template apply rust " & quoteShell(repoTarget) &
+let repoOut = checked(desk & "template apply rust " & quoteShell(repoTarget) &
     " --name sample_app")
 doAssert dirExists(repoTarget / ".git"), repoOut
 if repoOut.contains("were not created"):
@@ -549,17 +549,17 @@ doAssert execCmdEx("git -C " & quoteShell(repoTarget) &
     "flake.nix has to be tracked or the dev shell cannot come up"
 
 # --no-git leaves it alone, for generating into something that is not a project of its own.
-let bareTarget = "/tmp/work-templates-repo-none"
+let bareTarget = "/tmp/desk-templates-repo-none"
 removeDir(bareTarget)
-discard checked(work & "template apply rust " & quoteShell(bareTarget) &
+discard checked(desk & "template apply rust " & quoteShell(bareTarget) &
     " --name sample_app --no-git")
 doAssert not dirExists(bareTarget / ".git"), "--no-git should not create a repository"
 
 # Generating inside a checkout does not nest a second repository in it.
-let outerRepo = "/tmp/work-templates-repo-outer"
+let outerRepo = "/tmp/desk-templates-repo-outer"
 resetDir(outerRepo)
 doAssert execCmdEx("git init -q " & quoteShell(outerRepo)).exitCode == 0
-let innerOut = checked(work & "template apply rust " & quoteShell(outerRepo /
+let innerOut = checked(desk & "template apply rust " & quoteShell(outerRepo /
     "pkg") & " --name sample_app")
 doAssert not dirExists(outerRepo / "pkg" / ".git"), innerOut
 doAssert innerOut.contains("already under version control"), innerOut
@@ -567,9 +567,9 @@ doAssert innerOut.contains("already under version control"), innerOut
 # --- every generated project carries the licence it says it is under ----------
 # Several manifests already declare MIT -- Cargo.toml, dub.json, pyproject.toml, the nimble file --
 # and a declaration with no LICENSE beside it is a claim the repository cannot back up.
-let licenceTarget = "/tmp/work-templates-licence"
+let licenceTarget = "/tmp/desk-templates-licence"
 removeDir(licenceTarget)
-discard checked(work & "template apply rust " & quoteShell(licenceTarget) &
+discard checked(desk & "template apply rust " & quoteShell(licenceTarget) &
     " --name sample_app --no-git")
 let licence = readFile(licenceTarget / "LICENSE")
 doAssert licence.startsWith("MIT License"), licence
@@ -602,7 +602,7 @@ doAssert releaseWorkflows == 22,
     "every template and flavour needs a release workflow, found " & $releaseWorkflows
 
 # --- every template can install a project's own configuration -----------------
-# One convention: `config/` in a checkout becomes `~/.config/<project>/`. work installs its own
+# One convention: `config/` in a checkout becomes `~/.config/<project>/`. desk installs its own
 # templates that way too, which is why they live in config/templates rather than at the top.
 for recipes in walkDirRec("config" / "templates"):
   if recipes.extractFilename != ".make.lua":
@@ -616,31 +616,31 @@ for recipes in walkDirRec("config" / "templates"):
 # The registry is a snapshot taken when `init` or `template builtins install` last ran, and nothing
 # re-takes it. A template added to the tree afterwards used to be invisible to `list` and the TUI,
 # and `apply` answered "not found" for a template `template builtins list` was happily printing.
-let staleRoot = "/tmp/work-stale-registry"
+let staleRoot = "/tmp/desk-stale-registry"
 resetDir(staleRoot)
 createDir(staleRoot / "latecomer")
 writeFile(staleRoot / "latecomer" / "template.lua", """
-local work = require("work")
-work.template("latecomer", { description = "added after the registry was seeded",
+local desk = require("desk")
+desk.template("latecomer", { description = "added after the registry was seeded",
     language = "text" })
 """)
 writeFile(staleRoot / "latecomer" / "file.txt", "{{project_name}} arrived late\n")
 
-let stalePrefix = freshEnv("stale") & "WORK_TEMPLATE_DIR=" &
+let stalePrefix = freshEnv("stale") & "DESK_TEMPLATE_DIR=" &
     quoteShell(staleRoot) & " "
-let staleWork = work(stalePrefix)
-discard checked(staleWork & "init")
+let staleDesk = desk(stalePrefix)
+discard checked(staleDesk & "init")
 # Deliberately *not* running `template builtins install` here: that is the step nobody remembers,
 # and the point is that forgetting it no longer hides a template.
 
-let staleList = checked(staleWork & "template list --raw")
+let staleList = checked(staleDesk & "template list --raw")
 doAssert staleList.contains("latecomer"), staleList
-doAssert checked(staleWork & "template info latecomer").contains("added after"),
+doAssert checked(staleDesk & "template info latecomer").contains("added after"),
     "info should find a template the registry has not got"
 
-let lateTarget = "/tmp/work-stale-applied"
+let lateTarget = "/tmp/desk-stale-applied"
 removeDir(lateTarget)
-discard checked(staleWork & "template apply latecomer " & quoteShell(
+discard checked(staleDesk & "template apply latecomer " & quoteShell(
     lateTarget) &
     " --name late_demo --no-git")
 doAssert readFile(lateTarget / "file.txt").contains("late_demo arrived late"),

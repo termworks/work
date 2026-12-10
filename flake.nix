@@ -1,5 +1,5 @@
 {
-  description = "work development workflow and project management CLI";
+  description = "desk development workflow and project management CLI";
 
   nixConfig = {
     extra-substituters = [ "https://cache.bresilla.com/bresilla" ];
@@ -75,7 +75,7 @@
         # Deliberately env vars rather than `packages` entries. A package puts its headers on the
         # default search path, and musl's there makes an ordinary `nim c` compile against musl and
         # link against glibc -- which builds without a word and then segfaults. Only the build that
-        # wants a path is given it: `config.nims` reads WORK_LUA and passes the flags itself.
+        # wants a path is given it: `config.nims` reads DESK_LUA and passes the flags itself.
         buildEnv = {
           LUA_DEV = pkgs.lua5_4;
           LUA_MUSL = pkgs.pkgsMusl.lua5_4;
@@ -102,12 +102,12 @@
           hash = "sha256-X/kfDh1FowuBhkPPqzSJ7IhA8IvDsTqroAU4YICI5iM=";
         };
 
-        work = pkgs.stdenv.mkDerivation (finalAttrs: {
-          pname = "work";
-          version = builtins.head (builtins.match ".*version[[:space:]]*=[[:space:]]*\"([^\"]+)\".*" (builtins.readFile ./work.nimble));
+        desk = pkgs.stdenv.mkDerivation (finalAttrs: {
+          pname = "desk";
+          version = builtins.head (builtins.match ".*version[[:space:]]*=[[:space:]]*\"([^\"]+)\".*" (builtins.readFile ./desk.nimble));
           src = pkgs.lib.cleanSource ./.;
           nativeBuildInputs = [ pkgs.nim ];
-          WORK_LUA = pkgs.pkgsMusl.lua5_4;
+          DESK_LUA = pkgs.pkgsMusl.lua5_4;
           buildPhase = ''
             runHook preBuild
             export HOME=$TMPDIR
@@ -116,39 +116,39 @@
             nim c -d:release --noNimblePath --path:"$TMPDIR/bobabrew/src" \
               --gcc.exe:${pkgs.musl.dev}/bin/musl-gcc \
               --gcc.linkerexe:${pkgs.musl.dev}/bin/musl-gcc \
-              --passL:-static --out:work src/work.nim
+              --passL:-static --out:desk src/desk.nim
             runHook postBuild
           '';
           installPhase = ''
             runHook preInstall
-            install -Dm755 work $out/bin/work
-            mkdir -p $out/share/work
-            cp -r config/templates $out/share/work/
+            install -Dm755 desk $out/bin/desk
+            mkdir -p $out/share/desk
+            cp -r config/templates $out/share/desk/
             runHook postInstall
           '';
           doInstallCheck = true;
           installCheckPhase = ''
             runHook preInstallCheck
-            export HOME=$TMPDIR/work-home
+            export HOME=$TMPDIR/desk-home
             export XDG_CONFIG_HOME=$HOME/config
             export XDG_DATA_HOME=$HOME/data
             mkdir -p "$HOME"
             cd "$HOME"
-            test "$($out/bin/work --version)" = '${finalAttrs.version}'
-            $out/bin/work --help
-            $out/bin/work tui --snapshot | grep -F 'Projects:'
-            $out/bin/work template builtins list --raw | grep -F nim
-            $out/bin/work template apply nim "$HOME/generated" --name cache_smoke --no-git
+            test "$($out/bin/desk --version)" = '${finalAttrs.version}'
+            $out/bin/desk --help
+            $out/bin/desk tui --snapshot | grep -F 'Projects:'
+            $out/bin/desk template builtins list --raw | grep -F nim
+            $out/bin/desk template apply nim "$HOME/generated" --name cache_smoke --no-git
             test -f "$HOME/generated/cache_smoke.nimble"
-            if readelf -l $out/bin/work | grep -q INTERP; then exit 1; fi
-            if readelf -d $out/bin/work | grep -q NEEDED; then exit 1; fi
+            if readelf -l $out/bin/desk | grep -q INTERP; then exit 1; fi
+            if readelf -d $out/bin/desk | grep -q NEEDED; then exit 1; fi
             runHook postInstallCheck
           '';
           meta = {
             description = "Development workflow and project management CLI";
-            homepage = "https://github.com/termworks/work";
+            homepage = "https://github.com/termworks/desk";
             license = pkgs.lib.licenses.mit;
-            mainProgram = "work";
+            mainProgram = "desk";
             platforms = pkgs.lib.platforms.linux;
           };
         });
@@ -196,10 +196,10 @@
           WGPU_DEBUG = "0";
         });
       } // (if builtins.elem system [ "x86_64-linux" "aarch64-linux" ] then {
-        packages = { default = work; inherit work; };
-        apps.default = { type = "app"; program = "${work}/bin/work"; };
-        apps.work = { type = "app"; program = "${work}/bin/work"; };
-        checks.work = work;
+        packages = { default = desk; inherit desk; };
+        apps.default = { type = "app"; program = "${desk}/bin/desk"; };
+        apps.desk = { type = "app"; program = "${desk}/bin/desk"; };
+        checks.desk = desk;
       } else {})
     );
 }

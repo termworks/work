@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0] - 2026-12-10
+
+### <!-- 0 -->⛰️  Features
+
+- Add app-wide lua config engine
+- [**breaking**] Work is now desk
+
 ## [0.12.2] - 2026-12-10
 
 ### <!-- 7 -->⚙️ Miscellaneous Tasks
