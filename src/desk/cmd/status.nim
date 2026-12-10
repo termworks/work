@@ -7,6 +7,7 @@
 import std/[os, osproc, sequtils, strutils]
 
 import ../cliargs
+import ../config
 import ../projects/locate
 import ../remote
 import ../store/machines
@@ -108,7 +109,7 @@ Show uncommitted, unpushed, or stashed work across registered projects."""
   except ValueError:
     die("Invalid timeout: " & timeoutValue, 2)
 
-  var projects = parseProjects(ensureProjectsFile())
+  var projects = mergeProjects(parseProjects(ensureProjectsFile()))
   if onMachine.len > 0:
     projects = projects.filterIt(machineLabel(it) == onMachine)
   elif localOnly:
@@ -117,7 +118,7 @@ Show uncommitted, unpushed, or stashed work across registered projects."""
     echo "No projects to look at. Register some with: desk project discover PATH --register"
     return
 
-  let machines = parseMachines(ensureMachinesFile())
+  let machines = mergeMachines(parseMachines(ensureMachinesFile()))
   var anything = false
 
   for group in byMachine(projects):

@@ -12,6 +12,8 @@ local desk = {}
 -- rather than appended, so registering a name twice replaces it: that is what lets a user config
 -- override a bundled template instead of ending up with two of them.
 desk.templates = {}
+desk.__user_templates = {}
+desk.__loading_manifests = false
 desk.__root = ""
 desk.__owner = ""
 
@@ -22,12 +24,82 @@ function desk.template(name, spec)
   if type(spec) ~= "table" then
     error("desk.template('" .. tostring(name) .. "') requires a table", 2)
   end
+  if desk.__loading_manifests and desk.__user_templates[name] then
+    return
+  end
   spec.name = name
-  -- Where this was declared, so the spec can find its own files later. Set by the host before each
-  -- manifest; empty for a user config, whose templates name an absolute `dir` instead.
   spec.__root = desk.__root or ""
   desk.templates[name] = spec
+  if not desk.__loading_manifests then
+    desk.__user_templates[name] = true
+  end
 end
+
+-- Core settings tables. Unassigned keys remain nil so env vars and CLI flags win.
+desk.server = {}
+desk.skills = {}
+desk.agents = {}
+desk.ssh = {}
+desk.ui = {
+  colors = {},
+}
+desk.tui = {
+  colors = {},
+  icons = {},
+  decor = {},
+  keys = {
+    projects = {},
+    tasks = {},
+    docs = {},
+    agents = {},
+    skills = {},
+    rules = {},
+    templates = {},
+    machines = {},
+    rsync = {},
+  },
+}
+desk.decor = desk.tui.decor
+
+-- Declarative registries for machines, projects, and rsync targets (keyed by name).
+desk.machines = {}
+desk.projects = {}
+desk.syncs = {}
+
+function desk.machine(name, spec)
+  if type(name) ~= "string" or name == "" then
+    error("desk.machine requires a machine name", 2)
+  end
+  if type(spec) ~= "table" then
+    error("desk.machine('" .. tostring(name) .. "') requires a table", 2)
+  end
+  spec.name = name
+  desk.machines[name] = spec
+end
+
+function desk.project(name, spec)
+  if type(name) ~= "string" or name == "" then
+    error("desk.project requires a project name", 2)
+  end
+  if type(spec) ~= "table" then
+    error("desk.project('" .. tostring(name) .. "') requires a table", 2)
+  end
+  spec.name = name
+  desk.projects[name] = spec
+end
+
+function desk.rsync(name, spec)
+  if type(name) ~= "string" or name == "" then
+    error("desk.rsync requires a target name", 2)
+  end
+  if type(spec) ~= "table" then
+    error("desk.rsync('" .. tostring(name) .. "') requires a table", 2)
+  end
+  spec.name = name
+  desk.syncs[name] = spec
+end
+
+desk.sync = desk.rsync
 
 -- Placeholder tokens, keyed by the token they replace. The value is a string, or a function of the
 -- apply context returning one. Keyed for the same reason templates are: a config can replace what
@@ -44,6 +116,30 @@ function desk.on.apply(handler)
     error("desk.on.apply requires a function", 2)
   end
   desk.on._apply[#desk.on._apply + 1] = handler
+end
+
+desk.on._sync = {}
+function desk.on.sync(handler)
+  if type(handler) ~= "function" then
+    error("desk.on.sync requires a function", 2)
+  end
+  desk.on._sync[#desk.on._sync + 1] = handler
+end
+
+desk.on._project_add = {}
+function desk.on.project_add(handler)
+  if type(handler) ~= "function" then
+    error("desk.on.project_add requires a function", 2)
+  end
+  desk.on._project_add[#desk.on._project_add + 1] = handler
+end
+
+desk.on._task = {}
+function desk.on.task(handler)
+  if type(handler) ~= "function" then
+    error("desk.on.task requires a function", 2)
+  end
+  desk.on._task[#desk.on._task + 1] = handler
 end
 
 -- Logic a template brings with it, registered from its own init.lua. `desk.__owner` is set by the
@@ -79,12 +175,7 @@ function desk.on.file(handler)
   append(desk.filters, handler, "file")
 end
 
--- Reserved, and deliberately named now rather than later: the namespace is settled so that adding
--- machines or sync does not have to reshape what templates already occupy.
---   desk.machine(name, spec)
---   desk.sync(name, spec)
---   desk.tui.keys[key] = handler
-
+-- Both `require("desk")` and the global `desk` point to the same module table.
 _G.desk = desk
 package.loaded["desk"] = desk
 return desk

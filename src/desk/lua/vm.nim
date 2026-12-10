@@ -39,6 +39,14 @@ proc run*(vm: LuaVm; source, chunkName: string) =
   if lua_pcall(vm.L, 0, 0, 0) != LuaOk:
     raise newException(LuaError, popError(vm.L))
 
+proc runText*(vm: LuaVm; source, chunkName: string) =
+  ## Load and execute a text-only chunk (rejects binary bytecode).
+  if luaL_loadbufferx(vm.L, source.cstring, source.len.csize_t,
+      chunkName.cstring, "t".cstring) != LuaOk:
+    raise newException(LuaError, popError(vm.L))
+  if lua_pcall(vm.L, 0, 0, 0) != LuaOk:
+    raise newException(LuaError, popError(vm.L))
+
 # ------------------------------------------------------------------ reading ----
 
 proc toStr*(L: LuaState; idx: cint): string =
@@ -48,6 +56,23 @@ proc toStr*(L: LuaState; idx: cint): string =
   var length: csize_t
   let text = lua_tolstring(L, idx, addr length)
   if text == nil: "" else: newString(0) & $text
+
+proc addPackagePath*(L: LuaState; dir: string) =
+  ## Prepend `<dir>/?.lua;<dir>/?/init.lua` onto `package.path`.
+  if dir.len == 0:
+    return
+  discard lua_getglobal(L, "package")
+  if lua_type(L, -1) != LuaTTable:
+    lua_pop(L, 1)
+    return
+  discard lua_getfield(L, -1, "path")
+  let existing = toStr(L, -1)
+  lua_pop(L, 1)
+  let addition = dir & "/?.lua;" & dir & "/?/init.lua"
+  let combined = if existing.len > 0: addition & ";" & existing else: addition
+  discard lua_pushlstring(L, combined.cstring, combined.len.csize_t)
+  lua_setfield(L, -2, "path")
+  lua_pop(L, 1)
 
 proc fieldStr*(L: LuaState; tbl: cint; key, fallback: string): string =
   ## `tbl[key]` as a string, or `fallback` when absent.
@@ -60,6 +85,20 @@ proc fieldBool*(L: LuaState; tbl: cint; key: string; fallback: bool): bool =
   let at = lua_absindex(L, tbl)
   discard lua_getfield(L, at, key.cstring)
   result = if lua_type(L, -1) == LuaTNil: fallback else: lua_toboolean(L, -1) != 0
+  lua_pop(L, 1)
+
+proc fieldInt*(L: LuaState; tbl: cint; key: string; fallback: int): int =
+  let at = lua_absindex(L, tbl)
+  discard lua_getfield(L, at, key.cstring)
+  if lua_type(L, -1) == LuaTNumber:
+    var isNum: cint = 0
+    let v = lua_tointegerx(L, -1, addr isNum)
+    if isNum != 0:
+      result = v.int
+    else:
+      result = fallback
+  else:
+    result = fallback
   lua_pop(L, 1)
 
 proc fieldStrSeq*(L: LuaState; tbl: cint; key: string): seq[string] =

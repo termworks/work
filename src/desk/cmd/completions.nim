@@ -12,7 +12,7 @@ proc handleCompletions*(argsIn: seq[string]) =
     return
   rejectUnknownOptions(args)
   requireArgs(args, 1, "desk completions bash|zsh|fish")
-  let commands = "new project template todo plan doc search status where agent skill rules machine ssh rsync env sync pull server login tui doctor init data completions help"
+  let commands = "new project template todo plan doc search status where agent skill rules machine ssh rsync env sync pull server login tui doctor config init data completions help"
   case args[0]
   of "bash":
     echo "complete -W '" & commands & "' desk"

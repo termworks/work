@@ -1,13 +1,15 @@
 ## Renders the header, tab bar, rows, modals, and overlays.
 
-import std/[strutils, times]
+import std/[strutils, tables, times]
 
 import boba
 import boba/ansi/wrap
 import boba/uv/styled
 
+import ../config
 from ../ui import ago
 import ../types
+import ./decor
 import ./model
 import ./state
 
@@ -30,19 +32,26 @@ proc cell*(bg, fg: Color; width: int; text: string; right = false;
   st.render(truncate(text, w, "…"))
 
 proc titleColor*(title: string): Color =
+  let p = tuiPalette()
   case title
-  of "Projects": cPrimary
-  of "Tasks": cWarn
-  of "Machines": cTag
-  of "Templates": cOk
-  of "Skills": cOk
-  of "Agents": cPrimary
-  of "Rules": cOk
-  of "Docs": cTag
-  of "Sync", "Rsync": cTag
-  else: cPrimary
+  of "Projects": p.primary
+  of "Tasks": p.warn
+  of "Machines": p.tag
+  of "Templates": p.ok
+  of "Skills": p.ok
+  of "Agents": p.primary
+  of "Rules": p.ok
+  of "Docs": p.tag
+  of "Sync", "Rsync": p.tag
+  else: p.primary
 
 proc sectionIcon*(title: string): string =
+  var icons: Table[string, string]
+  {.cast(gcsafe).}:
+    icons = appConfig().tuiIcons
+  let key = title.toLowerAscii()
+  if icons.hasKey(key) and icons[key].len > 0:
+    return icons[key]
   case title
   of "Projects": "◆"
   of "Tasks": "○"
@@ -144,28 +153,30 @@ proc rowParts*(section: DashboardSection; row: seq[string]): tuple[
     result.desc = ""
 
 proc rowIcon(section: DashboardSection; row: seq[string]): (string, Color) =
-  ## A task shows its state; everything else its tab's mark.
+  let p = tuiPalette()
   if section.title == "Tasks" and row.len > 3:
     case row[3]
-    of "doing": return ("◐", cWarn)
-    of "done": return ("●", cOk)
-    else: return ("○", cTag)
+    of "doing": return ("◐", p.warn)
+    of "done": return ("●", p.ok)
+    else: return ("○", p.tag)
   (sectionIcon(section.title), titleColor(section.title))
 
 proc rightColor(section: DashboardSection; right: string): Color =
+  let p = tuiPalette()
   if section.title == "Tasks":
-    if right.startsWith("overdue") or right == "high": return cBad
-    if right.startsWith("due"): return cWarn
-    if right == "done": return cOk
-    return cMuted
-  cTag
+    if right.startsWith("overdue") or right == "high": return p.bad
+    if right.startsWith("due"): return p.warn
+    if right == "done": return p.ok
+    return p.muted
+  p.tag
 
 proc renderRow*(section: DashboardSection; row: seq[string]; width, index: int;
     selected: bool): string =
+  let p = tuiPalette()
   let bg =
-    if selected: rowBgSelected
-    elif index mod 2 == 1: rowBgAlt
-    else: rowBg
+    if selected: p.rowBgSelected
+    elif index mod 2 == 1: p.rowBgAlt
+    else: p.rowBg
   let accent = titleColor(section.title)
   let marker = if selected: "▌ " else: "  "
   let bar = newStyle().background(bg).foreground(accent).render(marker)
@@ -179,45 +190,47 @@ proc renderRow*(section: DashboardSection; row: seq[string]; width, index: int;
   let nameCol = max(8, inner - iconCol - rightCol)
   let line1 = bar &
       cell(bg, iconColor, iconCol, icon) &
-      cell(bg, if done: cMuted elif selected: accent else: cText, nameCol,
+      cell(bg, if done: p.muted elif selected: accent else: p.text, nameCol,
           parts.name, bold = not done) &
       cell(bg, rightColor(section, parts.right), rightCol, parts.right, right = true)
 
-  let line2 = bar & cell(bg, cMuted, inner, parts.meta)
+  let line2 = bar & cell(bg, p.muted, inner, parts.meta)
   let line3 = bar & cell(bg, extendedColor(240), inner, parts.desc, italic = true)
   line1 & "\n" & line2 & "\n" & line3
 
 proc header*(data: DashboardData; width: int): string =
-  ## desk, and which server it is talking to.
-  let brand = newStyle().bold.foreground(cPrimary).render("◆ desk")
+  let p = tuiPalette()
+  let brand = newStyle().bold.foreground(p.primary).render("◆ desk")
   let where =
     if data.server.len == 0:
-      newStyle().foreground(cMuted).render("  local only · desk init --git URL or desk server login URL")
+      newStyle().foreground(p.muted).render("  local only · desk init --git URL or desk server login URL")
     elif data.serverError.len > 0:
-      newStyle().foreground(cBad).render("  " & data.server & " is not answering")
+      newStyle().foreground(p.bad).render("  " & data.server & " is not answering")
     else:
-      newStyle().foreground(cOk).render("  ●") & newStyle().foreground(
-          cMuted).render(" " & data.server)
+      newStyle().foreground(p.ok).render("  ●") & newStyle().foreground(
+          p.muted).render(" " & data.server)
   truncate(brand & where, width, "…")
 
 proc tabBar*(data: DashboardData; state: ViewState; width: int): string =
+  let p = tuiPalette()
   var parts: seq[string]
   for i, section in data.sections:
     let label = " " & $(i + 1) & " " & section.title & " " & $section.rows.len & " "
     if i == state.section:
-      parts.add newStyle().bold.foreground(extendedColor(234)).background(
+      parts.add newStyle().bold.foreground(p.rowBg).background(
           titleColor(section.title)).render(label)
     else:
-      parts.add newStyle().foreground(cMuted).background(rowBgAlt).render(label)
+      parts.add newStyle().foreground(p.muted).background(p.rowBgAlt).render(label)
   truncate(parts.join(" "), width, "…")
 
 proc statusLine*(state: ViewState; width: int): string =
+  let p = tuiPalette()
   let filterText = if state.filter.len == 0: "" else: "filter /" &
       state.filter & "  ·  "
   let message = if state.message.len == 0: "ready" else: state.message
-  let color = if message.startsWith("failed"): cBad elif message.startsWith(
-      "ok"): cOk else: cMuted
-  newStyle().foreground(cMuted).render(filterText) &
+  let color = if message.startsWith("failed"): p.bad elif message.startsWith(
+      "ok"): p.ok else: p.muted
+  newStyle().foreground(p.muted).render(filterText) &
       newStyle().foreground(color).render(truncate(message, max(10, width -
           filterText.len), "…"))
 
@@ -235,9 +248,34 @@ proc keysFor*(title: string): string =
   own & " · / filter · : command · r reload · ←/→ tabs · ? help · q quit"
 
 proc helpLine*(title: string; width: int): string =
-  newStyle().foreground(cMuted).render(truncate(keysFor(title), width, "…"))
+  let p = tuiPalette()
+  newStyle().foreground(p.muted).render(truncate(keysFor(title), width, "…"))
+
+proc buildDecorContext*(m: DeskApp; dialogKind = "";
+    dialogTitle = ""): DecorContext =
+  let section = currentSection(m.data, m.state)
+  let rows = sectionRows(m.data, m.state)
+  let row = selectedRow(m.data, m.state)
+  let parts = if row.len > 0: rowParts(section, row) else: ("", "", "", "")
+  DecorContext(
+    tab: section.title.toLowerAscii(),
+    title: section.title,
+    server: m.data.server,
+    serverError: m.data.serverError,
+    filter: m.state.filter,
+    message: m.state.message,
+    selectedName: parts.name,
+    selectedMeta: parts.meta,
+    selectedDesc: parts.desc,
+    dialogKind: dialogKind,
+    dialogTitle: dialogTitle,
+    keys: keysFor(section.title),
+    rowCount: rows.len,
+    cursor: m.state.cursor,
+  )
 
 proc dashboardBody*(m: DeskApp): string =
+  let p = tuiPalette()
   var state = m.state
   clampViewport(state, m.data, m.height)
   m.state = state
@@ -247,15 +285,32 @@ proc dashboardBody*(m: DeskApp): string =
   let section = currentSection(m.data, state)
   let rows = sectionRows(m.data, state)
   let visibleRows = rowCapacity(m.height)
+  let dctx = if decorEnabled(m.decor): buildDecorContext(m) else: DecorContext()
 
   var lines: seq[string]
-  lines.add header(m.data, width)
+  var headerLine = ""
+  if decorEnabled(m.decor) and m.decor.config.header.len > 0:
+    {.cast(gcsafe).}:
+      let res = m.decor.renderZone(m.decor.config.header, width, dctx)
+      if res.ok:
+        headerLine = res.text
+  if headerLine.len == 0:
+    headerLine = header(m.data, width)
+  lines.add headerLine
   lines.add tabBar(m.data, state, width)
   lines.add ""
 
   if rows.len == 0:
-    let empty = newStyle().foreground(cMuted).padding(1, 2).withBorder(
-        roundedBorder()).render(section.empty)
+    var emptyText = ""
+    if decorEnabled(m.decor) and m.decor.config.empty.len > 0:
+      {.cast(gcsafe).}:
+        let res = m.decor.renderZone(m.decor.config.empty, max(width - 6, 10), dctx)
+        if res.ok:
+          emptyText = res.text
+    if emptyText.len == 0:
+      emptyText = section.empty
+    let empty = newStyle().foreground(p.muted).padding(1, 2).withBorder(
+        roundedBorder()).render(emptyText)
     for line in empty.split('\n'):
       lines.add truncate(line, width, "…")
   else:
@@ -268,7 +323,15 @@ proc dashboardBody*(m: DeskApp): string =
   while lines.len < contentHeight - 2:
     lines.add ""
   lines.add statusLine(state, width)
-  lines.add helpLine(section.title, width)
+  var footerLine = ""
+  if decorEnabled(m.decor) and m.decor.config.footer.len > 0:
+    {.cast(gcsafe).}:
+      let res = m.decor.renderZone(m.decor.config.footer, width, dctx)
+      if res.ok:
+        footerLine = res.text
+  if footerLine.len == 0:
+    footerLine = helpLine(section.title, width)
+  lines.add footerLine
   if lines.len > contentHeight:
     lines = lines[0 ..< contentHeight]
   lines.join("\n")
@@ -296,11 +359,20 @@ proc stripAnsi*(s: string): string =
       inc i
 
 proc modal*(title: string; lines: seq[string]; scroll, width,
-    height: int): string =
+    height: int; decor: DecorClient = nil; dctx = DecorContext()): string =
+  let p = tuiPalette()
   let modalWidth = max(36, min(width - 6, 96))
   let bodyRows = max(3, min(height - 10, 18))
-  let titleBar = newStyle().bold.foreground(extendedColor(234)).background(
-      cPrimary).render(" " & title & " ")
+  var titleBar = ""
+  if decorEnabled(decor) and decor.config.dialog.len > 0:
+    {.cast(gcsafe).}:
+      let res = decor.renderZone(decor.config.dialog, max(8, modalWidth - 4),
+          dctx, newStyle().background(p.panelBg))
+      if res.ok:
+        titleBar = res.text
+  if titleBar.len == 0:
+    titleBar = newStyle().bold.foreground(p.rowBg).background(
+        p.primary).render(" " & title & " ")
 
   var body: seq[string]
   body.add titleBar
@@ -308,29 +380,39 @@ proc modal*(title: string; lines: seq[string]; scroll, width,
   for i in 0 ..< bodyRows:
     let lineIndex = scroll + i
     let text = if lineIndex < lines.len: lines[lineIndex] else: ""
-    body.add newStyle().foreground(cText).render(truncate(text, max(8,
+    body.add newStyle().foreground(p.text).render(truncate(text, max(8,
         modalWidth - 4), "…"))
   body.add ""
   if lines.len > bodyRows:
-    body.add newStyle().foreground(cMuted).render(
+    body.add newStyle().foreground(p.muted).render(
         "↑/↓ scroll · pgup/pgdn jump · esc close")
   else:
-    body.add newStyle().foreground(cMuted).render("enter/esc close")
+    body.add newStyle().foreground(p.muted).render("enter/esc close")
 
-  newStyle().padding(1, 2).foreground(cPrimary).background(panelBg).withBorder(
-      roundedBorder()).render(body.join("\n"))
+  newStyle().padding(1, 2).foreground(p.primary).background(
+      p.panelBg).withBorder(roundedBorder()).render(body.join("\n"))
 
-proc promptModal*(title, value: string; width, height: int): string =
+proc promptModal*(title, value: string; width, height: int;
+    decor: DecorClient = nil; dctx = DecorContext()): string =
+  let p = tuiPalette()
   let modalWidth = max(36, min(width - 6, 96))
-  let titleBar = newStyle().bold.foreground(extendedColor(234)).background(
-      cPrimary).render(" " & title & " ")
-  let input = newStyle().foreground(cText).background(rowBgSelected).width(
+  var titleBar = ""
+  if decorEnabled(decor) and decor.config.dialog.len > 0:
+    {.cast(gcsafe).}:
+      let res = decor.renderZone(decor.config.dialog, max(8, modalWidth - 4),
+          dctx, newStyle().background(p.panelBg))
+      if res.ok:
+        titleBar = res.text
+  if titleBar.len == 0:
+    titleBar = newStyle().bold.foreground(p.rowBg).background(
+        p.primary).render(" " & title & " ")
+  let input = newStyle().foreground(p.text).background(p.rowBgSelected).width(
       max(12, modalWidth - 8)).render("› " & value & "▏")
   let body = titleBar & "\n\n" & input & "\n\n" &
-      newStyle().foreground(cMuted).render(
+      newStyle().foreground(p.muted).render(
       "enter accepts · esc cancels · backspace deletes")
-  newStyle().padding(1, 2).foreground(cPrimary).background(panelBg).withBorder(
-      roundedBorder()).render(body)
+  newStyle().padding(1, 2).foreground(p.primary).background(
+      p.panelBg).withBorder(roundedBorder()).render(body)
 
 proc overlay*(base, dialog: string; width, height: int): string =
   let w = max(width, 1)

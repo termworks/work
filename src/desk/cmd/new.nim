@@ -4,6 +4,7 @@
 import std/[json, os, osproc, strutils]
 
 import ../cliargs
+import ../config
 import ../discovery
 import ../server
 import ../ui
@@ -37,9 +38,11 @@ proc handleNew*(argsIn: seq[string]) =
   if args.len == 0 or popFlag(args, ["-h", "--help"]):
     showNewHelp()
     return
+  let cfg = appConfig()
+  let defaultNs = if cfg.namespace.len > 0: cfg.namespace else: "default"
   let name = popValue(args, ["-n", "--name"])
-  let flavour = popValue(args, ["--flavour", "--flavor"])
-  let namespace = popValue(args, ["--namespace"], "default")
+  let flavour = popValue(args, ["--flavour", "--flavor"], cfg.defaultFlavour)
+  let namespace = popValue(args, ["--namespace"], defaultNs)
   let description = popValue(args, ["-d", "--description"])
   let tags = popValue(args, ["--tags"])
   let noGit = popFlag(args, ["--no-git"])

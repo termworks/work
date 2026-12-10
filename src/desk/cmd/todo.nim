@@ -7,6 +7,7 @@
 import std/[algorithm, json, os, osproc, strutils, tables]
 
 import ../cliargs
+import ../config
 import ../server
 import ../store/projects
 import ../ui
@@ -21,7 +22,7 @@ proc currentProject*(args: var seq[string]; explicit = ""): string =
     return
   let here = getCurrentDir()
   var best = ""
-  for project in parseProjects(ensureProjectsFile()):
+  for project in mergeProjects(parseProjects(ensureProjectsFile())):
     if project.machine.len > 0 or project.path.len == 0:
       continue
     let root = absolutePath(expandTilde(project.path)).normalizedPath()
@@ -46,7 +47,8 @@ proc editText*(initial, hint: string): string =
   let path = getTempDir() / ("desk-" & $getCurrentProcessId() & ".md")
   writeFile(path, initial)
   let editor = block:
-    let chosen = getEnv("VISUAL", getEnv("EDITOR"))
+    let cfgEditor = appConfig().editor
+    let chosen = if cfgEditor.len > 0: cfgEditor else: getEnv("VISUAL", getEnv("EDITOR"))
     if chosen.len > 0: chosen else: "vi"
   if execShellCmd(editor & " " & quoteShell(path)) != 0:
     removeFile(path)
@@ -223,6 +225,13 @@ proc handleTodo*(argsIn: seq[string]) =
       rejectUnknownOptions(args)
       requireArgs(args, 1, "desk todo add TEXT...")
       let task = addTask(project, args.join(" "))
+      runTaskHooks([
+        ("action", "add"),
+        ("project", project),
+        ("number", $task["number"].getInt()),
+        ("title", task["title"].getStr()),
+        ("state", task["state"].getStr()),
+      ])
       success("Added to " & accent(project))
       echo taskLine(task)
     of "start", "doing", "stop", "done", "finish", "close", "reopen", "open":
@@ -234,7 +243,15 @@ proc handleTodo*(argsIn: seq[string]) =
         of "done", "finish", "close": "done"
         else: "todo"
       for value in args:
-        echo taskLine(changeTask(project, number(value), %*{"state": state}))
+        let updated = changeTask(project, number(value), %*{"state": state})
+        runTaskHooks([
+          ("action", command),
+          ("project", project),
+          ("number", $updated["number"].getInt()),
+          ("title", updated["title"].getStr()),
+          ("state", updated["state"].getStr()),
+        ])
+        echo taskLine(updated)
     of "show", "info", "i":
       let project = currentProject(args, explicitProject)
       rejectUnknownOptions(args)

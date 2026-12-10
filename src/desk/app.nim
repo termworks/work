@@ -10,6 +10,7 @@ import ./cmd/shell
 import ./cmd/status
 import ./cmd/doctor
 import ./cmd/completions
+import ./cmd/config_cmd
 import ./cmd/data
 import ./cmd/env
 import ./cmd/init
@@ -75,6 +76,8 @@ proc dispatchCommand(command: string; argsIn: seq[string]) =
     handleStatus(args)
   of "where", "path":
     handleWhere(args)
+  of "config", "cfg":
+    handleConfig(args)
   of "data", "d":
     handleData(args)
   of "completions", "completion":
@@ -84,8 +87,8 @@ proc dispatchCommand(command: string; argsIn: seq[string]) =
   else:
     die("Unknown command: " & command, 2)
 
-proc main*() =
-  var args = commandLineParams()
+proc main*(argsIn: seq[string] = @[]) =
+  var args = if argsIn.len > 0: argsIn else: commandLineParams()
   if args.len == 0:
     showHelp()
     return

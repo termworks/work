@@ -108,39 +108,34 @@ proc setOwner(vm: LuaVm; name: string) =
   ## Tell the prelude which template the next init.lua belongs to, so its hooks land on that one.
   setField(vm, "__owner", name)
 
-proc openConfig*(roots: seq[string]; userConfig = ""): LuaVm =
-  ## Run the bundled manifests, then the user's config, and hand back the state they registered
-  ## into. The state stays open because placeholders and apply handlers are Lua functions that are
-  ## called later, during an apply.
-  ##
-  ## A manifest that raises is fatal and names its own file and line: a template that cannot say
-  ## what it is would otherwise be silently missing from the listing. The user config is loaded
-  ## last, which is what makes registering a bundled name again override it.
-  result = newLuaVm()
-  result.run(DeskPrelude, "=[desk prelude]")
-  registerHostApi(result.L)
+proc setBoolField(vm: LuaVm; key: string; value: bool) =
+  discard lua_getglobal(vm.L, "desk")
+  lua_pushboolean(vm.L, if value: 1 else: 0)
+  lua_setfield(vm.L, -2, key.cstring)
+  lua_pop(vm.L, 1)
 
-  # Least specific root first, so a later one overriding a name is the same rule the user config
-  # uses when it registers a name a manifest already claimed.
-  #
-  # Manifests first, then logic. A template's init.lua may want to know what another template
-  # declared, and loading in two passes means it can.
+proc loadManifestsInto*(vm: LuaVm; roots: seq[string]) =
+  ## Load bundled template manifests and sidecar init.lua files into an existing Lua VM.
   let installedEntries =
     if fileExists(installedFile()): parseInstalled(installedFile())
     else: @[]
   let managedRoot = installedRoot()
   var logic: seq[(string, string, string)]
-  for root in roots:
-    setRoot(result, root)
-    for manifest in manifestPaths(root):
-      let dir = parentDir(manifest)
-      let name = splitPath(dir).tail
-      result.run(readFile(manifest), "@" & manifest)
-      let sidecar = dir / LogicName
-      if fileExists(sidecar):
-        logic.add((name, sidecar, dir))
+  setBoolField(vm, "__loading_manifests", true)
+  try:
+    for root in roots:
+      setRoot(vm, root)
+      for manifest in manifestPaths(root):
+        let dir = parentDir(manifest)
+        let name = splitPath(dir).tail
+        vm.run(readFile(manifest), "@" & manifest)
+        let sidecar = dir / LogicName
+        if fileExists(sidecar):
+          logic.add((name, sidecar, dir))
+  finally:
+    setRoot(vm, "")
+    setBoolField(vm, "__loading_manifests", false)
 
-  setRoot(result, "")
   for entry in logic:
     let (name, sidecar, dir) = entry
     if parentDir(dir) == managedRoot and
@@ -148,12 +143,19 @@ proc openConfig*(roots: seq[string]; userConfig = ""): LuaVm =
       stderr.writeLine("desk: skipping changed template logic for '" & name &
           "' — run `desk template allow " & name & "`")
       continue
-    setOwner(result, name)
-    result.run(readFile(sidecar), "@" & sidecar)
-  setOwner(result, "")
+    setOwner(vm, name)
+    vm.run(readFile(sidecar), "@" & sidecar)
+  setOwner(vm, "")
 
+proc openConfig*(roots: seq[string]; userConfig = ""): LuaVm =
+  ## Run the bundled manifests, then the user's config, and hand back the state they registered
+  ## into.
+  result = newLuaVm()
+  result.run(DeskPrelude, "=[desk prelude]")
+  registerHostApi(result.L)
+  loadManifestsInto(result, roots)
   if userConfig.len > 0 and fileExists(userConfig):
-    result.run(readFile(userConfig), "@" & userConfig)
+    result.runText(readFile(userConfig), "@" & userConfig)
 
 proc placeholderOverrides*(L: LuaState;
     ctx: openArray[(string, string)]): seq[(string, string)] =

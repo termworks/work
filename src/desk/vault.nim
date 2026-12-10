@@ -3,6 +3,7 @@
 import std/[algorithm, base64, json, os, osproc, sha1, strutils, times, uri]
 
 import ./agent_render
+import ./config
 import ./storage
 
 type
@@ -16,11 +17,14 @@ proc vaultRoot*(): string =
   let fromEnv = getEnv("DESK_VAULT").strip()
   if fromEnv.len > 0:
     return expandTilde(fromEnv)
+  let fromLua = appConfig().vault.strip()
+  if fromLua.len > 0:
+    return expandTilde(fromLua)
   dataRoot() / "vault"
 
 proc vaultConfigured*(): bool =
   let root = vaultRoot()
-  if getEnv("DESK_VAULT").strip().len > 0:
+  if getEnv("DESK_VAULT").strip().len > 0 or appConfig().vault.strip().len > 0:
     return dirExists(root)
   fileExists(root / "desk-vault.toml") or dirExists(root / ".git")
 

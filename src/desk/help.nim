@@ -42,11 +42,12 @@ proc showHelp*() =
   echo command("server", "", "log in to a desk server, check status, import from git")
   echo command("tui", "ui", "open the full-screen terminal dashboard")
   echo command("doctor", "", "check tools, vault, coding agents, and machines")
+  echo command("config", "", "inspect, check, or scaffold ~/.config/desk/init.lua")
   echo command("init", "", "initialize local data or a git-backed desk vault")
   echo command("data", "d", "backup, restore, export, and import local stores")
   echo command("completions", "", "generate bash, zsh, or fish shell completions")
   echo ""
-  echo mute("  desk <cmd> -h  or  desk help <cmd>  ·  -V, --version  ·  --about")
+  echo mute("  desk <cmd> -h  or  desk help <cmd>  ·  --no-config  ·  --no-plugins  ·  -V, --version")
 
 proc commandReferenceMarkdown*(): string =
   """
@@ -83,6 +84,7 @@ proc commandReferenceMarkdown*(): string =
 - `desk server ...` — log in to a desk server (`login`, `status`, `sync`, `logout`).
 - `desk tui` — open the terminal dashboard (`desk` with no arguments also opens it).
 - `desk doctor` — diagnose tools, vault/server connectivity, agent links, and machines.
+- `desk config [check|path|roots|init]` — inspect, validate, or scaffold `~/.config/desk/init.lua`.
 - `desk init [--git URL]` — initialize local data or clone/create a git-backed desk vault.
 - `desk data ...` — backup, restore, export, and import local stores.
 - `desk completions SHELL` — generate bash, zsh, or fish completions.

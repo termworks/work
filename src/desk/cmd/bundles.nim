@@ -4,6 +4,7 @@
 import std/[json, os, osproc, strutils]
 
 import ../cliargs
+import ../config
 import ../server
 import ../ui
 import ../util
@@ -90,7 +91,8 @@ proc remoteEdit*(kind: BundleKind; name, file: string) =
   if not fileExists(target):
     writeFile(target, "")
   let editor = block:
-    let chosen = getEnv("VISUAL", getEnv("EDITOR"))
+    let cfgEditor = appConfig().editor
+    let chosen = if cfgEditor.len > 0: cfgEditor else: getEnv("VISUAL", getEnv("EDITOR"))
     if chosen.len > 0: chosen else: "vi"
   if execShellCmd(editor & " " & quoteShell(target)) != 0:
     removeDir(parentDir(dir))

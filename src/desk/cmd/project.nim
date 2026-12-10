@@ -3,6 +3,7 @@
 import std/[json, os, sequtils, strutils]
 
 import ../cliargs
+import ../config
 import ../projects/locate
 import ./project_clone
 import ./project_remote
@@ -79,7 +80,10 @@ proc handleProject*(argsIn: seq[string]) =
   if args.len == 0 or popFlag(args, ["-h", "--help"]):
     showProjectHelp()
     return
-  let namespace = popValue(args, ["-n", "--namespace"], "default")
+  let defaultNs = block:
+    let cfgNs = appConfig().namespace
+    if cfgNs.len > 0: cfgNs else: "default"
+  let namespace = popValue(args, ["-n", "--namespace"], defaultNs)
   requireArgs(args, 1, "desk project [--namespace NAMESPACE] <COMMAND>")
   let command = args[0]
   args.delete(0)
@@ -124,6 +128,14 @@ proc handleProject*(argsIn: seq[string]) =
     echo "Project '" & name & "' added successfully to namespace '" &
         namespace & "'"
     registerProject(projects[^1])
+    runProjectAddHooks([
+      ("name", name),
+      ("path", projectPath),
+      ("namespace", namespace),
+      ("machine", onMachine),
+      ("language", language),
+      ("template", templateName),
+    ])
   of "clone", "get":
     handleClone(args)
   of "adopt", "migrate":
@@ -202,7 +214,7 @@ proc handleProject*(argsIn: seq[string]) =
     let onMachine = popValue(args, ["-m", "--machine"])
     let localOnly = popFlag(args, ["--local"])
     rejectUnknownOptions(args)
-    var filtered = projects.filterIt(it.namespace == namespace)
+    var filtered = mergeProjects(projects).filterIt(it.namespace == namespace)
     if onMachine.len > 0:
       filtered = filtered.filterIt(it.machine == onMachine)
     elif localOnly:
@@ -234,7 +246,7 @@ proc handleProject*(argsIn: seq[string]) =
     # narrow it; without either, the first match still answers, as it always did.
     let (fromRef, name) = splitQualified(args[0])
     let wanted = if onMachine.len > 0: onMachine else: fromRef
-    for project in projects:
+    for project in mergeProjects(projects):
       if project.name == name and project.namespace == namespace and
           (wanted.len == 0 or machineLabel(project) == wanted):
         echo "Project: " & project.name
@@ -262,7 +274,7 @@ proc handleProject*(argsIn: seq[string]) =
     # because one was asked for is not a reading anybody intended. Naming one is the way out.
     if wanted.len == 0:
       var hosts: seq[string]
-      for project in projects:
+      for project in mergeProjects(projects):
         if project.name == name and project.namespace == namespace and
             machineLabel(project) notin hosts:
           hosts.add(machineLabel(project))

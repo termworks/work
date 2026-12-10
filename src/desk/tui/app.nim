@@ -5,10 +5,12 @@ import std/[os, strutils]
 import boba
 
 import ../cliargs
+import ../config
 import ../dashboard
 import ../types
 import ../util
 import ./commands
+import ./decor
 import ./forms
 import ./model
 import ./render
@@ -240,6 +242,72 @@ proc printable*(key: Key): string =
     return " "
   ""
 
+proc tabIndexByName(data: DashboardData; name: string): int =
+  let needle = name.strip().toLowerAscii()
+  if needle.len == 0:
+    return -1
+  for i, sec in data.sections:
+    if sec.title.toLowerAscii() == needle:
+      return i
+  -1
+
+proc runCustomKey(m: DeskApp; key: Key): tuple[handled, shouldQuit: bool] =
+  let section = currentSection(m.data, m.state)
+  let rows = sectionRows(m.data, m.state)
+  let row = selectedRow(m.data, m.state)
+  let parts = if row.len > 0: rowParts(section, row) else: ("", "", "", "")
+  let ctx = [
+    ("tab", section.title.toLowerAscii()),
+    ("title", section.title),
+    ("cursor", $m.state.cursor),
+    ("row_count", $rows.len),
+    ("filter", m.state.filter),
+    ("server", m.data.server),
+    ("selected_name", parts.name),
+    ("selected_meta", parts.meta),
+    ("selected_desc", parts.desc),
+    ("selected_right", parts.right),
+  ]
+  var action: TuiKeyAction
+  {.cast(gcsafe).}:
+    action = dispatchTuiKey(section.title, $key, ctx)
+  case action.kind
+  of tkNone:
+    return (false, false)
+  of tkDisabled:
+    return (true, false)
+  of tkQuit:
+    return (true, true)
+  of tkReload:
+    {.cast(gcsafe).}:
+      reloadAppConfig()
+      closeDecor(m.decor)
+      m.decor = newDecorClient(appConfig().decor)
+    m.data = loadDashboardData()
+    m.state.message = "reloaded"
+    return (true, false)
+  of tkTab:
+    let idx = tabIndexByName(m.data, action.tab)
+    if idx >= 0:
+      m.state.section = idx
+      m.state.cursor = 0
+      m.state.scroll = 0
+      m.state.filter = ""
+    return (true, false)
+  of tkCommand:
+    if action.quiet:
+      m.runQuietly(action.command)
+    else:
+      m.runAndOverlay(action.command, "Command result")
+    return (true, false)
+  of tkOverlay:
+    m.showOverlay(action.title, action.content)
+    return (true, false)
+  of tkMessage:
+    if action.message.len > 0:
+      m.state.message = action.message
+    return (true, false)
+
 method update(m: DeskApp; msg: Msg): (Model, Cmd) =
   if msg of WindowSizeMsg:
     let ws = WindowSizeMsg(msg)
@@ -295,11 +363,23 @@ method update(m: DeskApp; msg: Msg): (Model, Cmd) =
       return (Model(m), nil)
 
     of modeDashboard:
+      var custom: tuple[handled, shouldQuit: bool]
+      {.cast(gcsafe).}:
+        custom = m.runCustomKey(key)
+      if custom.shouldQuit:
+        return (Model(m), Quit)
+      if custom.handled:
+        clampViewport(m.state, m.data, m.height)
+        return (Model(m), nil)
       if key.matchString("q", "Q", "esc", "ctrl+c"):
         return (Model(m), Quit)
       elif key.matchString("?"):
         m.showOverlay("Help", helpText())
       elif key.matchString("r", "R"):
+        {.cast(gcsafe).}:
+          reloadAppConfig()
+          closeDecor(m.decor)
+          m.decor = newDecorClient(appConfig().decor)
         m.data = loadDashboardData()
         m.state.message = "reloaded"
       elif key.matchString("left", "h"):
@@ -398,11 +478,15 @@ method view(m: DeskApp): View =
   var content = base
   case m.mode
   of modeOverlay:
+    let dctx = if decorEnabled(m.decor): buildDecorContext(m, "overlay",
+        m.overlayTitle) else: DecorContext()
     content = overlay(base, modal(m.overlayTitle, m.overlayLines,
-        m.overlayScroll, m.width, m.height), m.width, m.height)
+        m.overlayScroll, m.width, m.height, m.decor, dctx), m.width, m.height)
   of modePrompt:
+    let dctx = if decorEnabled(m.decor): buildDecorContext(m, "prompt",
+        m.promptTitle) else: DecorContext()
     content = overlay(base, promptModal(m.promptTitle, m.promptValue,
-        m.width, m.height), m.width, m.height)
+        m.width, m.height, m.decor, dctx), m.width, m.height)
   of modeDashboard:
     discard
 
@@ -427,10 +511,15 @@ proc runTui*(argsIn: seq[string] = @[]) =
     stdout.write(res.output)
     quit(res.code)
 
+  let cfg = appConfig()
   let data = loadDashboardData()
   if snapshot:
     stdout.write(renderSnapshot(data))
     return
 
-  discard newProgram(Model(DeskApp(data: data, state: ViewState(section: 0,
-      cursor: 0, scroll: 0), width: 80, height: 24))).run()
+  let startIdx = max(0, tabIndexByName(data, cfg.tuiStartTab))
+  let decorClient = newDecorClient(cfg.decor)
+  defer: closeDecor(decorClient)
+  discard newProgram(Model(DeskApp(data: data, decor: decorClient,
+      state: ViewState(section: startIdx, cursor: 0, scroll: 0), width: 80,
+      height: 24))).run()

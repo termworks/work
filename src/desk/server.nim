@@ -6,6 +6,7 @@
 
 import std/[base64, json, os, osproc, streams, strutils, times, uri]
 
+import ./config
 import ./storage
 import ./types
 import ./vault
@@ -21,7 +22,7 @@ proc serverConfigPath*(): string =
   dataRoot() / "server.json"
 
 proc loadServer*(): ServerConfig =
-  ## The saved login, overridden by DESK_SERVER and DESK_TOKEN when they are set.
+  ## Saved login, overridden by desk.server.* and DESK_SERVER/DESK_TOKEN.
   let path = serverConfigPath()
   if fileExists(path):
     try:
@@ -30,6 +31,11 @@ proc loadServer*(): ServerConfig =
       result.token = node{"token"}.getStr()
     except CatchableError:
       discard
+  let cfg = appConfig()
+  if cfg.serverUrl.len > 0:
+    result.url = cfg.serverUrl
+  if cfg.serverToken.len > 0:
+    result.token = cfg.serverToken
   if getEnv("DESK_SERVER").len > 0:
     result.url = getEnv("DESK_SERVER")
   if getEnv("DESK_TOKEN").len > 0:
@@ -78,7 +84,10 @@ proc toolHome*(target: string): string =
       return getHomeDir() / dir
 
 proc toolInstalled*(target: string): bool =
-  ## Its folder is there, or one of its programs is on PATH: desk writes for tools you have.
+  ## True when tool is configured in desk.agents.tools (or detected locally if unset).
+  let allowed = appConfig().agentTools
+  if allowed.len > 0:
+    return target in allowed
   if toolHome(target).len > 0 and dirExists(toolHome(target)):
     return true
   for (key, programs) in ToolPrograms:
@@ -346,14 +355,16 @@ proc pushTemplate*(name, dir: string): JsonNode =
 # --- Skills in the agents' folders ---------------------------------------------------------
 
 proc skillTargets*(): seq[string] =
-  ## The folders coding agents read skills from. DESK_SKILL_TARGETS (colon-separated) replaces
-  ## the default set: Claude Code, Codex, and the shared ~/.agents that the others read.
+  ## Target skill folders: DESK_SKILL_TARGETS > desk.skills.targets > defaults.
   let fromEnv = getEnv("DESK_SKILL_TARGETS")
   if fromEnv.len > 0:
     for part in fromEnv.split(':'):
       if part.strip().len > 0:
         result.add(expandTilde(part.strip()))
     return
+  let fromLua = appConfig().skillTargets
+  if fromLua.len > 0:
+    return fromLua
   let home = getHomeDir()
   @[home / ".claude" / "skills", home / ".codex" / "skills", home / ".agents" / "skills"]
 

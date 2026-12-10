@@ -8,6 +8,7 @@
 import std/[os, osproc, strutils]
 
 import ../cliargs
+import ../config
 import ../projects/locate
 import ../remote
 import ../ssh
@@ -81,8 +82,8 @@ Open a shell on a registered machine or inside a registered project wherever it 
       "desk ssh NAME [--project|--machine] [--cd DIR] [-- COMMAND]")
   let reference = args[0]
 
-  let machines = parseMachines(ensureMachinesFile())
-  let projects = parseProjects(ensureProjectsFile())
+  let machines = mergeMachines(parseMachines(ensureMachinesFile()))
+  let projects = mergeProjects(parseProjects(ensureProjectsFile()))
 
   # A machine wins a bare name, because `desk ssh lab` reads as a machine and a project sharing that
   # name is the rarer case -- `--project` says otherwise, and `machine:project` is never ambiguous.
@@ -149,7 +150,7 @@ Print the local path of a project, or the ssh command that reaches it."""
     return
   rejectUnknownOptions(args)
   requireArgs(args, 1, "desk where PROJECT")
-  let projects = parseProjects(ensureProjectsFile())
+  let projects = mergeProjects(parseProjects(ensureProjectsFile()))
   let matches = locate(projects, args[0])
   if matches.len == 0:
     die("No project called '" & args[0] & "'", 2)
@@ -157,7 +158,7 @@ Print the local path of a project, or the ssh command that reaches it."""
     die(describeAmbiguity(matches), 2)
   let project = matches[0].project
   if isRemote(project):
-    let machines = parseMachines(ensureMachinesFile())
+    let machines = mergeMachines(parseMachines(ensureMachinesFile()))
     let machine = findMachine(machines, project.machine)
     let host = firstHost(machine)
     echo shellDisplay("ssh", loginArgs(machine, host, project.path, ""))

@@ -8,6 +8,8 @@
 
 import std/[os, strutils]
 
+import ../config
+
 type
   RepoRef* = object
     url*: string ## what to hand to git
@@ -73,11 +75,13 @@ proc parseRepoRef*(reference: string): RepoRef =
     result.url = "https://github.com/" & result.owner & "/" & result.name & ".git"
 
 proc codeRoot*(): string =
-  ## Where clones land. `DESK_CODE_ROOT` first, so a machine that keeps code somewhere else can say
-  ## so once instead of at every clone.
+  ## Where clones land: DESK_CODE_ROOT > desk.code_root > ~/code.
   let configured = getEnv("DESK_CODE_ROOT")
   if configured.len > 0:
     return configured
+  let fromLua = appConfig().codeRoot
+  if fromLua.len > 0:
+    return fromLua
   getHomeDir() / "code"
 
 proc layoutPath*(root: string; repo: RepoRef): string =

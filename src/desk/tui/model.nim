@@ -1,10 +1,27 @@
 ## Palette and the state records the dashboard model carries.
 
+import std/tables
+
 import boba
 
+import ../config
 import ../types
+import ./decor
 
-# The CLI's palette (ui.nim), so the dashboard and the commands read as one tool.
+type
+  TuiPalette* = object
+    primary*: Color
+    ok*: Color
+    warn*: Color
+    bad*: Color
+    tag*: Color
+    muted*: Color
+    text*: Color
+    rowBg*: Color
+    rowBgAlt*: Color
+    rowBgSelected*: Color
+    panelBg*: Color
+
 let
   cPrimary* = extendedColor(141)
   cOk* = extendedColor(114)
@@ -17,6 +34,33 @@ let
   rowBgAlt* = extendedColor(235)
   rowBgSelected* = extendedColor(237)
   panelBg* = extendedColor(235)
+
+proc pickColor(colors: Table[string, string]; key: string;
+    fallback: Color): Color =
+  if colors.hasKey(key):
+    let parsed = parseColorToken(colors[key])
+    if parsed.ok:
+      return parsed.color
+  fallback
+
+proc tuiPalette*(): TuiPalette =
+  var colors: Table[string, string]
+  {.cast(gcsafe).}:
+    colors = appConfig().tuiColors
+  TuiPalette(
+    primary: pickColor(colors, "primary", pickColor(colors, "accent",
+        cPrimary)),
+    ok: pickColor(colors, "ok", cOk),
+    warn: pickColor(colors, "warn", cWarn),
+    bad: pickColor(colors, "bad", cBad),
+    tag: pickColor(colors, "tag", cTag),
+    muted: pickColor(colors, "muted", cMuted),
+    text: pickColor(colors, "text", cText),
+    rowBg: pickColor(colors, "row_bg", rowBg),
+    rowBgAlt: pickColor(colors, "row_bg_alt", rowBgAlt),
+    rowBgSelected: pickColor(colors, "selected_bg", rowBgSelected),
+    panelBg: pickColor(colors, "panel_bg", panelBg),
+  )
 
 type
   ViewState* = object
@@ -67,6 +111,7 @@ type
   DeskApp* = ref object of Model
     data*: DashboardData
     state*: ViewState
+    decor*: DecorClient
     width*: int
     height*: int
     mode*: UiMode

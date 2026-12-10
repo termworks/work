@@ -6,6 +6,7 @@
 import std/[json, os, osproc, streams, strutils]
 
 import ../cliargs
+import ../config
 import ../machines/facts
 import ../remote
 import ../server
@@ -148,8 +149,27 @@ proc envCheck(): Check =
       "add to your rc: eval \"$(desk env hook " &
       (if shell.len > 0: shell else: "bash") & ")\"")
 
+proc configChecks(): seq[Check] =
+  if configDisabled():
+    return @[check("lua config", vOk, "disabled (--no-config)")]
+  let cfg = appConfig()
+  if cfg.configPath.len > 0:
+    var detail = cfg.configPath
+    if cfg.loadedPlugins.len > 0:
+      detail.add(" (" & $cfg.loadedPlugins.len & " plugins)")
+    result.add(check("lua config", vOk, detail))
+  else:
+    result.add(check("lua config", vOk, "none (" & userConfigFile() & ")"))
+  if cfg.decor.exec.len > 0:
+    let bin = cfg.decor.exec.splitWhitespace()[0]
+    if findExe(bin).len > 0:
+      result.add(check("tui decor", vOk, cfg.decor.exec))
+    else:
+      result.add(check("tui decor", vWarn, bin & " not on $PATH",
+          "install " & bin & " or clear desk.tui.decor.exec"))
+
 proc machineChecks(timeoutMs: int; probe: bool): seq[Check] =
-  let machines = parseMachines(ensureMachinesFile())
+  let machines = mergeMachines(parseMachines(ensureMachinesFile()))
   if machines.len == 0:
     return @[check("machines", vOk, "none registered")]
   if not probe:
@@ -251,6 +271,7 @@ Check tools, git identity, vault/server backend, coding agent links, templates, 
   checks.add(backendChecks(probe))
   checks.add(agentChecks())
   checks.add(storeChecks())
+  checks.add(configChecks())
   checks.add(templateChecks())
   checks.add(envCheck())
   checks.add(machineChecks(timeoutMs, probe))

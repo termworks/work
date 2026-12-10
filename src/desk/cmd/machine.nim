@@ -3,6 +3,7 @@
 import std/[os, osproc, sequtils, strutils]
 
 import ../cliargs
+import ../config
 import ../jsonfmt
 import ./machine_remote
 import ./tunnel
@@ -67,8 +68,13 @@ proc handleMachine*(argsIn: seq[string]) =
 
   case command
   of "add", "a", "new":
-    let username = popValue(args, ["-u", "--username"], getEnv("USER", "root"))
-    let key = popValue(args, ["-k", "--key"], getHomeDir() / ".ssh" / "id_rsa")
+    let cfg = appConfig()
+    let defaultUser = if cfg.sshUsername.len > 0: cfg.sshUsername else: getEnv(
+        "USER", "root")
+    let defaultKey = if cfg.sshKey.len > 0: cfg.sshKey else: getHomeDir() /
+        ".ssh" / "id_rsa"
+    let username = popValue(args, ["-u", "--username"], defaultUser)
+    let key = popValue(args, ["-k", "--key"], defaultKey)
     let proxyJump = popValue(args, ["-J", "--proxy-jump"])
     let forwardAgent = popFlag(args, ["-A", "--forward-agent"])
     let tags = popValues(args, ["--tag", "--tags"])
@@ -106,20 +112,21 @@ proc handleMachine*(argsIn: seq[string]) =
     let asJson = popFlag(args, ["--json"])
     discard popFlag(args, ["-H", "--hosty"])
     rejectUnknownOptions(args)
+    let allMachines = mergeMachines(machines)
     if asJson:
-      printJsonArray(machines, machineJson)
+      printJsonArray(allMachines, machineJson)
     elif raw:
-      for machine in machines:
+      for machine in allMachines:
         for host in machine.hosts:
           echo machine.name & "\t" & machine.username & "\t" & host.ip & "\t" &
               host.port & "\t" & host.iface
     else:
       # How many projects are on each machine, and what it is. Both are things you look up about a
       # machine, so they live where the machines are listed rather than in a command of their own.
-      let projects = parseProjects(ensureProjectsFile())
+      let projects = mergeProjects(parseProjects(ensureProjectsFile()))
       let known = parseFacts(factsFile())
       var rows: seq[seq[string]]
-      for machine in machines:
+      for machine in allMachines:
         var count = 0
         for project in projects:
           if machineLabel(project) == machine.name:
@@ -147,7 +154,7 @@ proc handleMachine*(argsIn: seq[string]) =
     rejectUnknownOptions(args)
     requireArgs(args, 1, "desk machine info NAME")
     let name = args[0]
-    for machine in machines:
+    for machine in mergeMachines(machines):
       if machine.name == name:
         echo "Machine: " & machine.name
         echo "Username: " & machine.username
@@ -240,7 +247,7 @@ proc handleMachine*(argsIn: seq[string]) =
       die("Unknown machine host action: " & action, 2)
   of "pick", "p", "select":
     rejectUnknownOptions(args)
-    for machine in machines:
+    for machine in mergeMachines(machines):
       for host in machine.hosts:
         echo machine.name & "\t" & machine.username & "\t" & host.ip & "\t" &
             host.port & "\t" & host.iface
@@ -253,7 +260,7 @@ proc handleMachine*(argsIn: seq[string]) =
     let name = args[0]
     var machine: Machine
     var hasMachine = false
-    for item in machines:
+    for item in mergeMachines(machines):
       if item.name == name:
         machine = item
         hasMachine = true
@@ -323,12 +330,13 @@ proc handleMachine*(argsIn: seq[string]) =
     rejectUnknownOptions(args)
     if args.len > 1:
       die("Usage: desk machine ssh-config [NAME] [--write]", 2)
+    let allMachines = mergeMachines(machines)
     if write:
       if args.len > 0:
         die("`desk machine ssh-config --write` regenerates all machines; omit NAME", 2)
       var text = "# Written by desk — `desk machine ssh-config --write` regenerates it.\n" &
           "# Do not edit: change the machine with `desk machine set` instead.\n\n"
-      for machine in machines:
+      for machine in allMachines:
         text.add(sshConfigFor(machine))
       let sshDir = getHomeDir() / ".ssh"
       createDir(sshDir)
@@ -342,14 +350,14 @@ proc handleMachine*(argsIn: seq[string]) =
         # bottom loses to anything above it that already matched.
         writeFile(mainConfig, includeLine & "\n\n" & existing)
         echo "Added '" & includeLine & "' to " & mainConfig
-      echo "Wrote " & target & " (" & $machines.len & " machines)"
+      echo "Wrote " & target & " (" & $allMachines.len & " machines)"
       return
     if args.len == 0:
-      for machine in machines:
+      for machine in allMachines:
         writeSshConfig(machine)
     else:
       let name = args[0]
-      for machine in machines:
+      for machine in allMachines:
         if machine.name == name:
           writeSshConfig(machine)
           return
@@ -357,7 +365,10 @@ proc handleMachine*(argsIn: seq[string]) =
   of "check", "health":
     let all = popFlag(args, ["--all"])
     let useSsh = popFlag(args, ["--ssh"])
-    let timeoutValue = popValue(args, ["--timeout"], "1000")
+    let defaultTimeout = block:
+      let t = appConfig().sshTimeoutMs
+      if t > 0: $t else: "1000"
+    let timeoutValue = popValue(args, ["--timeout"], defaultTimeout)
     rejectUnknownOptions(args)
     var timeoutMs = 1000
     try:
@@ -370,7 +381,7 @@ proc handleMachine*(argsIn: seq[string]) =
       requireArgs(args, 1, "desk machine check NAME [--ssh] [--timeout MS]")
     var rows: seq[seq[string]] = @[]
     var failed = false
-    for machine in machines:
+    for machine in mergeMachines(machines):
       if all or machine.name == args[0]:
         for host in machine.hosts:
           var status: string

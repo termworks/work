@@ -3,6 +3,7 @@
 import std/[os, sequtils, strutils]
 
 import ../cliargs
+import ../config
 import ./sync_hosts
 import ../jsonfmt
 import ../rsync
@@ -14,7 +15,7 @@ import ../types
 import ../util
 
 proc resolveProjectPath*(name: string): string =
-  let projects = parseProjects(ensureProjectsFile())
+  let projects = mergeProjects(parseProjects(ensureProjectsFile()))
   for p in projects:
     if p.name == name:
       return p.path
@@ -22,7 +23,7 @@ proc resolveProjectPath*(name: string): string =
 
 proc resolveMachineTarget*(machine, iface: string): tuple[ok: bool; user,
     host, port, key: string] =
-  let machines = parseMachines(ensureMachinesFile())
+  let machines = mergeMachines(parseMachines(ensureMachinesFile()))
   for m in machines:
     if m.name == machine:
       var host: Host = default(Host)
@@ -142,14 +143,15 @@ proc handleSync*(argsIn: seq[string]) =
   of "list", "l", "ls":
     let raw = popFlag(args, ["-r", "--raw"])
     rejectUnknownOptions(args)
+    let allSyncs = mergeSyncs(syncs)
     if raw:
-      for s in syncs:
+      for s in allSyncs:
         echo s.name & "\t" & s.project & "\t" & s.machine & "\t" &
             s.remotePath & "\t" & s.direction
     else:
       echo table(
         @["Name", "Project", "Machine", "Remote", "Direction", "Created"],
-        syncs.mapIt(@[
+        allSyncs.mapIt(@[
           it.name,
           it.project,
           it.machine,
@@ -163,10 +165,11 @@ proc handleSync*(argsIn: seq[string]) =
     rejectUnknownOptions(args)
     requireArgs(args, 1, "desk rsync info NAME")
     let name = args[0]
-    let idx = findSync(syncs, name)
+    let allSyncs = mergeSyncs(syncs)
+    let idx = findSync(allSyncs, name)
     if idx < 0:
       die("Sync target '" & name & "' not found")
-    let s = syncs[idx]
+    let s = allSyncs[idx]
     if asJson:
       echo "{\"name\": " & jsonString(s.name) & ", \"project\": " &
           jsonString(s.project) & ", \"machine\": " & jsonString(s.machine) &
@@ -196,10 +199,11 @@ proc handleSync*(argsIn: seq[string]) =
     rejectUnknownOptions(args)
     requireArgs(args, 1, "desk rsync run NAME [--dry-run]")
     let name = args[0]
-    let idx = findSync(syncs, name)
+    let allSyncs = mergeSyncs(syncs)
+    let idx = findSync(allSyncs, name)
     if idx < 0:
       die("Sync target '" & name & "' not found")
-    var s = syncs[idx]
+    var s = allSyncs[idx]
     if deleteOverride:
       s.delete = true
     if directionOverride.len > 0:
@@ -211,7 +215,7 @@ proc handleSync*(argsIn: seq[string]) =
       die("Local project path for '" & s.project & "' is missing")
     # Resolve the full machine + host so we reuse its ssh options (ControlMaster
     # socket, ProxyJump, agent forwarding) — same connection connect/check use.
-    let machines = parseMachines(ensureMachinesFile())
+    let machines = mergeMachines(parseMachines(ensureMachinesFile()))
     var machine: Machine
     var foundM = false
     for m in machines:

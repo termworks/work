@@ -1,6 +1,7 @@
 ## `desk sync` — sync the desk vault or desk server and apply skills, agents, and rules locally.
 
 import ../cliargs
+import ../config
 import ../server
 import ../store/projects
 import ../ui
@@ -56,19 +57,25 @@ proc handleUnifiedSync*(argsIn: seq[string]) =
   try:
     let useVault = not loadServer().configured and vaultConfigured()
     if not pullOnly:
-      let projects = parseProjects(ensureProjectsFile())
+      let projects = mergeProjects(parseProjects(ensureProjectsFile()))
       if projects.len > 0:
         registerProjects(projects, quiet = quiet)
     if useVault:
       let res = vaultSync(pullOnly, pushOnly)
       if not quiet and res.detail.len > 0:
         notice("Vault: " & res.detail)
+    var tChanged, sChanged, linkedCount, aWritten, rWrote = 0
     if not pushOnly:
       let t = pullTemplates(force)
       let s = pullBundles("skills", force)
       let linked = linkSkills()
       let a = pullAgents()
       let r = pullRules()
+      tChanged = t.changed
+      sChanged = s.changed
+      linkedCount = linked.linked
+      aWritten = a.written
+      rWrote = r.wrote.len
       let changed = t.changed + t.removed + s.changed + s.removed +
           linked.linked + linked.removed + a.written + a.removed + r.wrote.len
       if not quiet or changed > 0:
@@ -80,6 +87,14 @@ proc handleUnifiedSync*(argsIn: seq[string]) =
         caution("Left " & entry & " alone: a real folder, not a link")
       for entry in r.left:
         caution("Left " & entry & " alone: desk did not write it")
+    runSyncHooks([
+      ("host", backendHost()),
+      ("templates", $tChanged),
+      ("skills", $sChanged),
+      ("linked", $linkedCount),
+      ("agents", $aWritten),
+      ("rules", $rWrote),
+    ])
   except ServerError as error:
     die(error.msg)
   except VaultError as error:

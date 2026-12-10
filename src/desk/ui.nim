@@ -2,7 +2,9 @@
 ## every command prints with (a heading, a row of facts, a table, a progress bar, a badge).
 ## Colour only reaches a terminal; NO_COLOR, TERM=dumb and pipes get plain text.
 
-import std/[os, strutils, terminal, times, unicode]
+import std/[os, strutils, tables, terminal, times, unicode]
+
+import ./config
 
 proc colorOn*(f: File = stdout): bool =
   if getEnv("FORCE_COLOR").len > 0:
@@ -20,15 +22,61 @@ const
   Mute* = "38;5;244"
   Strong* = "1"
 
+proc parseSgrFg*(spec, fallback: string): string =
+  let token = spec.strip().toLowerAscii()
+  if token.len == 0:
+    return fallback
+  if ';' in token:
+    return token
+  if token.startsWith("#") and token.len == 7:
+    try:
+      let r = parseHexInt(token[1 .. 2])
+      let g = parseHexInt(token[3 .. 4])
+      let b = parseHexInt(token[5 .. 6])
+      return "38;2;" & $r & ";" & $g & ";" & $b
+    except ValueError:
+      return fallback
+  let numStr = if token.startsWith("color"): token[5 .. ^1] else: token
+  try:
+    let n = parseInt(numStr)
+    if n >= 0 and n <= 255:
+      return "38;5;" & $n
+  except ValueError:
+    discard
+  case token
+  of "black": "38;5;0"
+  of "red": "38;5;1"
+  of "green": "38;5;2"
+  of "yellow": "38;5;3"
+  of "blue": "38;5;4"
+  of "magenta", "purple": "38;5;5"
+  of "cyan": "38;5;6"
+  of "white": "38;5;7"
+  of "bright_black", "gray", "grey": "38;5;8"
+  of "bright_red": "38;5;9"
+  of "bright_green": "38;5;10"
+  of "bright_yellow": "38;5;11"
+  of "bright_blue": "38;5;12"
+  of "bright_magenta": "38;5;13"
+  of "bright_cyan": "38;5;14"
+  of "bright_white": "38;5;15"
+  else: fallback
+
+proc paletteCode(key, fallback: string): string =
+  let colors = appConfig().uiColors
+  if colors.hasKey(key):
+    return parseSgrFg(colors[key], fallback)
+  fallback
+
 proc style*(text, code: string; f: File = stdout): string =
   if text.len == 0 or not colorOn(f): text else: "\e[" & code & "m" & text & "\e[0m"
 
-proc accent*(t: string): string = style(t, Accent)
-proc good*(t: string): string = style(t, Ok)
-proc warning*(t: string): string = style(t, Warn)
-proc bad*(t: string): string = style(t, Bad)
-proc info*(t: string): string = style(t, Info)
-proc mute*(t: string): string = style(t, Mute)
+proc accent*(t: string): string = style(t, paletteCode("accent", Accent))
+proc good*(t: string): string = style(t, paletteCode("ok", Ok))
+proc warning*(t: string): string = style(t, paletteCode("warn", Warn))
+proc bad*(t: string): string = style(t, paletteCode("bad", Bad))
+proc info*(t: string): string = style(t, paletteCode("info", Info))
+proc mute*(t: string): string = style(t, paletteCode("mute", Mute))
 proc strong*(t: string): string = style(t, Strong)
 
 proc visibleLen*(s: string): int =
@@ -80,12 +128,12 @@ proc stateMark*(state: string): string =
 proc badge*(text, kind: string): string =
   ## A short word in its colour, between brackets when there is no colour to set it apart.
   let code = case kind
-    of "ok": Ok
-    of "warn": Warn
-    of "bad": Bad
-    of "info": Info
-    of "accent": Accent
-    else: Mute
+    of "ok": paletteCode("ok", Ok)
+    of "warn": paletteCode("warn", Warn)
+    of "bad": paletteCode("bad", Bad)
+    of "info": paletteCode("info", Info)
+    of "accent": paletteCode("accent", Accent)
+    else: paletteCode("mute", Mute)
   if colorOn(): style(" " & text & " ", code & ";7") else: "[" & text & "]"
 
 proc buildBadge*(status: string): string =

@@ -2,6 +2,7 @@
 
 import std/[json, os, sequtils, strutils]
 
+import ./config
 import ./machines/facts
 import ./projects/locate
 import ./server
@@ -141,17 +142,17 @@ proc loadDashboardData*(): DashboardData =
   let machinePath = ensureMachinesFile()
   let templatePath = ensureTemplatesFile()
 
-  let projects = parseProjects(projectPath)
-  let machines = parseMachines(machinePath)
-  # What can actually be applied, which is the registry plus whatever the tree declares.
-  #
-  # `cast(gcsafe)` because the declared templates come from a Lua state the process keeps open, held
-  # in module globals -- so reading them is not GC-safe by Nim's rules, and the TUI's `update` is an
-  # override that must be. desk is single-threaded and that state is per-process, so the thing the
-  # rule protects against cannot happen here.
+  var projects: seq[Project]
+  var machines: seq[Machine]
+  var syncs: seq[SyncTarget]
   var templates: seq[Template]
+  var wantedTabs: seq[string]
   {.cast(gcsafe).}:
+    projects = mergeProjects(parseProjects(projectPath))
+    machines = mergeMachines(parseMachines(machinePath))
+    syncs = mergeSyncs(parseSyncs(ensureSyncsFile()))
     templates = allTemplates(parseTemplates(templatePath))
+    wantedTabs = appConfig().tuiTabs
 
   # What each machine answered when facts were last collected, if they ever were. A dashboard that
   # can say "aarch64, 8 cpus" without asking is worth more than one that only repeats what was typed
@@ -223,7 +224,7 @@ proc loadDashboardData*(): DashboardData =
       title: "Rsync",
       empty: "No rsync targets. Add one with: desk rsync add NAME --project P --machine M --remote PATH",
       headers: @["Name", "Project", "Machine", "Remote", "Direction"],
-      rows: parseSyncs(ensureSyncsFile()).mapIt(@[
+      rows: syncs.mapIt(@[
         it.name,
         it.project,
         it.machine,
@@ -235,3 +236,13 @@ proc loadDashboardData*(): DashboardData =
     server: server,
     serverError: problem,
   )
+  if wantedTabs.len > 0:
+    var ordered: seq[DashboardSection]
+    for wanted in wantedTabs:
+      let norm = wanted.strip().toLowerAscii()
+      for sec in result.sections:
+        if sec.title.toLowerAscii() == norm:
+          ordered.add(sec)
+          break
+    if ordered.len > 0:
+      result.sections = ordered

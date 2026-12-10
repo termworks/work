@@ -6,6 +6,7 @@
 import std/[os, strutils, sequtils]
 
 import ../cliargs
+import ../config
 import ../machines/facts
 import ../remote
 import ../rsync
@@ -18,7 +19,7 @@ proc selection(args: var seq[string]; usage: string): seq[Machine] =
   ## The machines a command is aimed at: named on the command line, carrying a `--tag`, or `--all`.
   let all = popFlag(args, ["--all"])
   let tags = popValues(args, ["--tag", "--tags"])
-  let machines = parseMachines(ensureMachinesFile())
+  let machines = mergeMachines(parseMachines(ensureMachinesFile()))
   var names: seq[string]
   if not all and tags.len == 0:
     requireArgs(args, 1, usage)
@@ -142,7 +143,8 @@ proc transfer(argsIn: seq[string]; push: bool) =
   let localPaths = if push: args[0 ..< args.high] else: @[args[1]]
 
   let names = if machineName.len > 0: @[machineName] else: @[]
-  let chosen = selectMachines(parseMachines(ensureMachinesFile()), names, tags, all)
+  let chosen = selectMachines(mergeMachines(parseMachines(ensureMachinesFile(
+    ))), names, tags, all)
   if chosen.len == 0:
     if machineName.len > 0:
       die("Machine '" & machineName & "' not found", 2)
