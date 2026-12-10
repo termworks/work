@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Templates as plugins - work</title>
+        <title>Templates as plugins - desk</title>
 
 
         <!-- Custom HTML head -->
@@ -120,7 +120,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">work</h1>
+                    <h1 class="menu-title">desk</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -156,11 +156,11 @@
 <p>A template is a directory you can install from somewhere else, and it can carry logic of its own.
 It is still called a template, and the bundled ones still ship — what changed is that a template is
 no longer only a pile of files.</p>
-<pre><code class="language-sh">work template install ~/src/my-template
-work template install github:someone/repo@v1.2.0
-work template installed
-work template allow my-template
-work template uninstall my-template
+<pre><code class="language-sh">desk template install ~/src/my-template
+desk template install github:someone/repo@v1.2.0
+desk template installed
+desk template allow my-template
+desk template uninstall my-template
 </code></pre>
 <h2 id="what-a-template-is"><a class="header" href="#what-a-template-is">What a template is</a></h2>
 <pre><code class="language-text">my-template/
@@ -168,51 +168,51 @@ work template uninstall my-template
   init.lua        optional: what it does — loaded only when the template is used
   …the files
 </code></pre>
-<p><code>template.lua</code> is the manifest and it is inert by design: it is read with the ordinary <code>work</code>
+<p><code>template.lua</code> is the manifest and it is inert by design: it is read with the ordinary <code>desk</code>
 prelude and nothing that reaches the machine, so <code>install</code> can show you what a template <em>claims</em>
 without running it. <code>init.lua</code> is where behaviour lives, and it is not read at install time at all.</p>
 <p>Neither file is copied into the projects a template generates.</p>
 <h2 id="installing"><a class="header" href="#installing">Installing</a></h2>
 <p>A source is a directory on this machine, or a git repository <strong>at a revision</strong>:</p>
-<pre><code class="language-sh">work template install ./my-template
-work template install github:user/repo@v1.0.0
-work template install https://example.com/t.git@a1b2c3d
-work template install file:///srv/mirror/t.git@v2      # a local mirror
+<pre><code class="language-sh">desk template install ./my-template
+desk template install github:user/repo@v1.0.0
+desk template install https://example.com/t.git@a1b2c3d
+desk template install file:///srv/mirror/t.git@v2      # a local mirror
 </code></pre>
 <p>The revision is not optional for a git source. Without one, <code>install</code> takes whatever the branch
 says today and something else tomorrow — and the trust check below would then refuse to load it the
 morning after every upstream commit, which teaches people to run <code>allow</code> without reading. That is
 worse than having no gate.</p>
 <p>Installing prints what the template declares, then keeps it under
-<code>$XDG_DATA_HOME/work/templates/&lt;name&gt;</code> and registers it, so <code>work template apply</code> works straight
+<code>$XDG_DATA_HOME/desk/templates/&lt;name&gt;</code> and registers it, so <code>desk template apply</code> works straight
 away.</p>
 <h2 id="trust"><a class="header" href="#trust">Trust</a></h2>
-<p><code>install</code> records what the template's <code>.lua</code> files hashed to. <code>work template installed</code> recomputes
+<p><code>install</code> records what the template's <code>.lua</code> files hashed to. <code>desk template installed</code> recomputes
 and compares:</p>
-<pre><code>  my-template   github:user/repo@v1.0.0   CHANGED — run `work template allow my-template`
+<pre><code>  my-template   github:user/repo@v1.0.0   CHANGED — run `desk template allow my-template`
 </code></pre>
 <p>So editing an installed template, or pulling a new revision over it, is visible rather than picked
-up silently. <code>work template allow &lt;name&gt;</code> agrees to what is there now.</p>
+up silently. <code>desk template allow &lt;name&gt;</code> agrees to what is there now.</p>
 <p>Only <code>.lua</code> is hashed. Editing a README is not a change to what a template will do, and hashing it
 would make every documentation edit a refusal.</p>
-<p>A template work did not install — the bundled tree, or something you wrote by hand in your config
+<p>A template desk did not install — the bundled tree, or something you wrote by hand in your config
 directory — is <em>unmanaged</em>, not untrusted. Gating those would be a refusal with no remedy.</p>
 <h2 id="logic"><a class="header" href="#logic">Logic</a></h2>
 <p><code>init.lua</code> runs when the template is used. Its hooks are scoped to the template it belongs to.</p>
 <h3 id="deciding-whether-to-apply-at-all"><a class="header" href="#deciding-whether-to-apply-at-all">Deciding whether to apply at all</a></h3>
-<pre><code class="language-lua">local work = require("work")
+<pre><code class="language-lua">local desk = require("desk")
 
-work.on.check(function(ctx)
-  if not work.sys.has("nix") then
-    work.warn("nix is not installed — the flake will be written but you cannot enter the shell")
+desk.on.check(function(ctx)
+  if not desk.sys.has("nix") then
+    desk.warn("nix is not installed — the flake will be written but you cannot enter the shell")
   end
 end)
 </code></pre>
 <p>Return <code>{ refuse = "why" }</code> to stop the apply. Returning nothing carries on, which is the common
 case: warning is usually the right answer, and it is what happens by default.</p>
 <h3 id="deciding-file-by-file"><a class="header" href="#deciding-file-by-file">Deciding file by file</a></h3>
-<pre><code class="language-lua">work.on.file(function(file)
-  if file.rel == "flake.nix" and not work.sys.has("nix") then
+<pre><code class="language-lua">desk.on.file(function(file)
+  if file.rel == "flake.nix" and not desk.sys.has("nix") then
     return { skip = true }
   end
 end)
@@ -220,22 +220,22 @@ end)
 <p>A skipped file is left out of the plan as well, so <code>--dry-run</code> shows what would really be written.</p>
 <h3 id="what-a-template-can-ask"><a class="header" href="#what-a-template-can-ask">What a template can ask</a></h3>
 <div class="table-wrapper"><table><thead><tr><th></th><th></th></tr></thead><tbody>
-<tr><td><code>work.sys.has(cmd)</code></td><td>is this command on <code>$PATH</code></td></tr>
-<tr><td><code>work.sys.exists(path)</code></td><td>a file or a directory, either counts</td></tr>
-<tr><td><code>work.sys.env(name)</code></td><td>the variable, or <code>nil</code> when unset</td></tr>
-<tr><td><code>work.warn(msg)</code></td><td>to stderr</td></tr>
-<tr><td><code>work.info(msg)</code></td><td>to stdout</td></tr>
+<tr><td><code>desk.sys.has(cmd)</code></td><td>is this command on <code>$PATH</code></td></tr>
+<tr><td><code>desk.sys.exists(path)</code></td><td>a file or a directory, either counts</td></tr>
+<tr><td><code>desk.sys.env(name)</code></td><td>the variable, or <code>nil</code> when unset</td></tr>
+<tr><td><code>desk.warn(msg)</code></td><td>to stderr</td></tr>
+<tr><td><code>desk.info(msg)</code></td><td>to stdout</td></tr>
 </tbody></table>
 </div>
 <p>All reads and messages. Nothing here runs a command on the template's behalf.</p>
 <p>The context every hook receives carries <code>template</code>, <code>flavour</code>, <code>name</code> and <code>path</code>; <code>on.file</code> adds
 <code>rel</code>.</p>
 <h3 id="registered-from-a-user-config-instead"><a class="header" href="#registered-from-a-user-config-instead">Registered from a user config instead</a></h3>
-<p>The same hooks work in <code>~/.config/work/init.lua</code>. Registered there they have no owning template, so
+<p>The same hooks work in <code>~/.config/desk/init.lua</code>. Registered there they have no owning template, so
 they apply to <strong>every</strong> template — one rule, and it reads the same in both places.</p>
 <h2 id="what-it-cannot-do"><a class="header" href="#what-it-cannot-do">What it cannot do</a></h2>
 <ul>
-<li><strong>Sandbox anything.</strong> A template's <code>init.lua</code> is Lua with the <code>work</code> API. The hash gate decides
+<li><strong>Sandbox anything.</strong> A template's <code>init.lua</code> is Lua with the <code>desk</code> API. The hash gate decides
 whether you trust it, not what it may do once you have.</li>
 <li><strong>Resolve dependencies, or find templates by name.</strong> There is no registry. A template that needs
 another says so in prose.</li>

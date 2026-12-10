@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Projects - work</title>
+        <title>Projects - desk</title>
 
 
         <!-- Custom HTML head -->
@@ -120,7 +120,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">work</h1>
+                    <h1 class="menu-title">desk</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -155,23 +155,23 @@
                         <h1 id="projects"><a class="header" href="#projects">Projects</a></h1>
 <p>Projects are named paths with optional namespace, language, framework, tags,
 and timestamps.</p>
-<pre><code class="language-sh">work project add api --path ~/code/api --language Go --tags service
-work project list --json
-work project info api
-work project set api --framework cobra
-work project discover ~/code --depth 2
-work project import ~/code --dry-run
+<pre><code class="language-sh">desk project add api --path ~/code/api --language Go --tags service
+desk project list --json
+desk project info api
+desk project set api --framework cobra
+desk project discover ~/code --depth 2
+desk project import ~/code --dry-run
 </code></pre>
 <h2 id="where-a-project-lives"><a class="header" href="#where-a-project-lives">Where a project lives</a></h2>
 <p>A project is registered with the machine it is on. Nothing changes for projects on this machine —
 they simply have no machine recorded — but once a project is somewhere else, every question about it
 has two halves, and the registry answers both.</p>
-<pre><code class="language-sh">work project add api --path /srv/api --machine lab
-work project set api --machine local        # move it back to this machine
-work project list                           # the Machine column
-work project list --machine lab             # only what is on lab
-work project list --local
-work machine list                           # every machine, and how many projects are on it
+<pre><code class="language-sh">desk project add api --path /srv/api --machine lab
+desk project set api --machine local        # move it back to this machine
+desk project list                           # the Machine column
+desk project list --machine lab             # only what is on lab
+desk project list --local
+desk machine list                           # every machine, and how many projects are on it
 </code></pre>
 <pre><code> Name   Username  Addresses           Tags  Projects  OS
  lab    tester    10.0.0.1:22:local   gpu   8         Ubuntu 26.04
@@ -186,15 +186,15 @@ answers, and only one of them means you have not run discovery.</p>
 <p>The same name on two machines is two projects — a <code>deploy</code> on the build server and a <code>deploy</code> here
 are not the same thing, and on a laptop that talks to five servers there will be several such pairs.
 So a project is addressed as <code>name</code>, or as <code>host:name</code> when the bare name is ambiguous:</p>
-<pre><code>$ work where api
+<pre><code>$ desk where api
 'api' is on 2 machines: lab:api, local:api — name one of those instead
 </code></pre>
 <p>Both halves of that answer can be typed straight back in. <code>local:</code> names this machine.</p>
 <h2 id="finding-the-projects-on-a-machine"><a class="header" href="#finding-the-projects-on-a-machine">Finding the projects on a machine</a></h2>
-<pre><code class="language-sh">work project discover ~/code --machine lab --depth 3        # look
-work project discover ~/code --machine lab --register       # and keep
-work project discover ~/code --all-machines --register
-work project discover ~/code --register                     # this machine
+<pre><code class="language-sh">desk project discover ~/code --machine lab --depth 3        # look
+desk project discover ~/code --machine lab --register       # and keep
+desk project discover ~/code --all-machines --register
+desk project discover ~/code --register                     # this machine
 </code></pre>
 <p>One <code>find</code> per machine, run over ssh, all machines at once — a round trip per candidate directory
 would take minutes. It looks for the markers that mean "a project is here" (<code>.git</code>, <code>Cargo.toml</code>,
@@ -205,51 +205,51 @@ becomes registry entries. Registration merges rather than replaces: re-running d
 registry stays true, so it has to be safe to repeat, and a machine that is switched off does not
 lose its projects.</p>
 <h2 id="getting-into-a-project"><a class="header" href="#getting-into-a-project">Getting into a project</a></h2>
-<pre><code class="language-sh">work ssh api                 # a shell in the project, wherever it is
-work ssh lab:api             # …on that machine specifically
-work ssh lab                 # just the machine
-work ssh lab:api -- 'git status'
-work ssh api --cd src        # start somewhere else
-work where api               # print the path (local) or the ssh command (remote)
+<pre><code class="language-sh">desk ssh api                 # a shell in the project, wherever it is
+desk ssh lab:api             # …on that machine specifically
+desk ssh lab                 # just the machine
+desk ssh lab:api -- 'git status'
+desk ssh api --cd src        # start somewhere else
+desk where api               # print the path (local) or the ssh command (remote)
 </code></pre>
-<p><code>work ssh</code> takes a machine or a project. On a remote project it opens a login shell already inside
+<p><code>desk ssh</code> takes a machine or a project. On a remote project it opens a login shell already inside
 the directory — one lookup and one <code>cd</code>, and it is the same command whether the project turns out to
 be here or three machines away. On a local project it is a shell in that directory.</p>
-<p>A bare name is read as a machine first, since <code>work ssh lab</code> reads as a machine; <code>--project</code> says
+<p>A bare name is read as a machine first, since <code>desk ssh lab</code> reads as a machine; <code>--project</code> says
 otherwise and <code>host:name</code> is never ambiguous.</p>
-<p><code>work where</code> prints instead of entering, which is what a shell function wants:</p>
-<pre><code class="language-sh">cd "$(work where api)"       # for a local project
+<p><code>desk where</code> prints instead of entering, which is what a shell function wants:</p>
+<pre><code class="language-sh">cd "$(desk where api)"       # for a local project
 </code></pre>
 <h2 id="what-is-uncommitted-everywhere"><a class="header" href="#what-is-uncommitted-everywhere">What is uncommitted, everywhere</a></h2>
-<pre><code class="language-sh">work status                  # only what needs attention
-work status --all            # including the clean ones
-work status --machine lab
-work status --local
+<pre><code class="language-sh">desk status                  # only what needs attention
+desk status --all            # including the clean ones
+desk status --machine lab
+desk status --local
 </code></pre>
 <p>One probe per machine, not per project — ten projects on one machine is one connection's worth of
 work. It reports dirty files, unpushed and behind commits, stashes, directories that are not
 repositories, and paths that have gone away:</p>
 <pre><code>local
-  work              8 dirty   develop
+  desk              8 dirty   develop
   hexe              8 dirty  1 unpushed   develop
 lab
   drop              2 dirty   develop
 </code></pre>
 <p>Silence is the good outcome: a repository with nothing to say gets no line, so what is left on the
 screen is the list of things to deal with. <code>--all</code> adds the clean ones, and the "no upstream" note —
-kept out of the default because work generates projects with a repository and no remote, so it would
+kept out of the default because desk generates projects with a repository and no remote, so it would
 be true of every new project forever.</p>
 <h2 id="getting-a-project-in"><a class="header" href="#getting-a-project-in">Getting a project in</a></h2>
 <p>A repository URL already says where a project belongs, so being asked for a path as well is being
 asked to repeat what you just typed.</p>
-<pre><code class="language-sh">work project clone termworks/work               # -&gt; ~/code/github.com/termworks/work
-work project clone git@gitlab.com:group/app.git
-work project clone owner/repo --machine lab     # clone it on the server instead
-work project clone owner/repo --root /srv --branch develop
-work project adopt ~/old/checkout               # move it into the layout and register it
-work project adopt . --in-place                 # register where it already is
+<pre><code class="language-sh">desk project clone termworks/desk               # -&gt; ~/code/github.com/termworks/desk
+desk project clone git@gitlab.com:group/app.git
+desk project clone owner/repo --machine lab     # clone it on the server instead
+desk project clone owner/repo --root /srv --branch develop
+desk project adopt ~/old/checkout               # move it into the layout and register it
+desk project adopt . --in-place                 # register where it already is
 </code></pre>
-<p>The layout is <code>&lt;root&gt;/&lt;host&gt;/&lt;owner&gt;/&lt;name&gt;</code>, and <code>WORK_CODE_ROOT</code> sets the root (default
+<p>The layout is <code>&lt;root&gt;/&lt;host&gt;/&lt;owner&gt;/&lt;name&gt;</code>, and <code>DESK_CODE_ROOT</code> sets the root (default
 <code>~/code</code>). The point of a layout is that two machines end up agreeing about where a project is
 without either being told — which is what makes a registry of projects across machines readable.</p>
 <p>Cloning registers the project, with its language read off what arrived. <code>--machine</code> does the whole

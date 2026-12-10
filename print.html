@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>work</title>
+        <title>desk</title>
         <meta name="robots" content="noindex">
 
 
@@ -121,7 +121,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">work</h1>
+                    <h1 class="menu-title">desk</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -154,7 +154,7 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="introduction"><a class="header" href="#introduction">Introduction</a></h1>
-<p><code>work</code> is a language-neutral development workflow CLI. It tracks projects,
+<p><code>desk</code> is a language-neutral development workflow CLI. It tracks projects,
 machines, reusable templates, and the local metadata needed to move
 between them quickly.</p>
 <p>The tool is implemented in Nim, but the product is not Nim-specific: projects
@@ -162,18 +162,18 @@ can be Go, Rust, Nim, Python, Node, Zig, or anything else with a filesystem
 path.</p>
 <p>Core commands:</p>
 <ul>
-<li><code>work project ...</code></li>
-<li><code>work machine ...</code></li>
-<li><code>work template ...</code></li>
-<li><code>work data ...</code></li>
-<li><code>work tui</code></li>
+<li><code>desk project ...</code></li>
+<li><code>desk machine ...</code></li>
+<li><code>desk template ...</code></li>
+<li><code>desk data ...</code></li>
+<li><code>desk tui</code></li>
 </ul>
-<p>Running <code>work</code> with no arguments opens the TUI.</p>
+<p>Running <code>desk</code> with no arguments opens the TUI.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="installation"><a class="header" href="#installation">Installation</a></h1>
 <p>Build locally with the repo recipes (<code>.make.lua</code>, via <a href="https://github.com/termworks/oslo">oslo</a>):</p>
 <pre><code class="language-sh">make build
 </code></pre>
-<p>The binary is written to <code>./work</code>.</p>
+<p>The binary is written to <code>./desk</code>.</p>
 <p>Run the local verification gate:</p>
 <pre><code class="language-sh">make verify
 make build
@@ -185,23 +185,23 @@ make clean
 <div style="break-before: page; page-break-before: always;"></div><h1 id="projects"><a class="header" href="#projects">Projects</a></h1>
 <p>Projects are named paths with optional namespace, language, framework, tags,
 and timestamps.</p>
-<pre><code class="language-sh">work project add api --path ~/code/api --language Go --tags service
-work project list --json
-work project info api
-work project set api --framework cobra
-work project discover ~/code --depth 2
-work project import ~/code --dry-run
+<pre><code class="language-sh">desk project add api --path ~/code/api --language Go --tags service
+desk project list --json
+desk project info api
+desk project set api --framework cobra
+desk project discover ~/code --depth 2
+desk project import ~/code --dry-run
 </code></pre>
 <h2 id="where-a-project-lives"><a class="header" href="#where-a-project-lives">Where a project lives</a></h2>
 <p>A project is registered with the machine it is on. Nothing changes for projects on this machine —
 they simply have no machine recorded — but once a project is somewhere else, every question about it
 has two halves, and the registry answers both.</p>
-<pre><code class="language-sh">work project add api --path /srv/api --machine lab
-work project set api --machine local        # move it back to this machine
-work project list                           # the Machine column
-work project list --machine lab             # only what is on lab
-work project list --local
-work machine list                           # every machine, and how many projects are on it
+<pre><code class="language-sh">desk project add api --path /srv/api --machine lab
+desk project set api --machine local        # move it back to this machine
+desk project list                           # the Machine column
+desk project list --machine lab             # only what is on lab
+desk project list --local
+desk machine list                           # every machine, and how many projects are on it
 </code></pre>
 <pre><code> Name   Username  Addresses           Tags  Projects  OS
  lab    tester    10.0.0.1:22:local   gpu   8         Ubuntu 26.04
@@ -216,15 +216,15 @@ answers, and only one of them means you have not run discovery.</p>
 <p>The same name on two machines is two projects — a <code>deploy</code> on the build server and a <code>deploy</code> here
 are not the same thing, and on a laptop that talks to five servers there will be several such pairs.
 So a project is addressed as <code>name</code>, or as <code>host:name</code> when the bare name is ambiguous:</p>
-<pre><code>$ work where api
+<pre><code>$ desk where api
 'api' is on 2 machines: lab:api, local:api — name one of those instead
 </code></pre>
 <p>Both halves of that answer can be typed straight back in. <code>local:</code> names this machine.</p>
 <h2 id="finding-the-projects-on-a-machine"><a class="header" href="#finding-the-projects-on-a-machine">Finding the projects on a machine</a></h2>
-<pre><code class="language-sh">work project discover ~/code --machine lab --depth 3        # look
-work project discover ~/code --machine lab --register       # and keep
-work project discover ~/code --all-machines --register
-work project discover ~/code --register                     # this machine
+<pre><code class="language-sh">desk project discover ~/code --machine lab --depth 3        # look
+desk project discover ~/code --machine lab --register       # and keep
+desk project discover ~/code --all-machines --register
+desk project discover ~/code --register                     # this machine
 </code></pre>
 <p>One <code>find</code> per machine, run over ssh, all machines at once — a round trip per candidate directory
 would take minutes. It looks for the markers that mean "a project is here" (<code>.git</code>, <code>Cargo.toml</code>,
@@ -235,51 +235,51 @@ becomes registry entries. Registration merges rather than replaces: re-running d
 registry stays true, so it has to be safe to repeat, and a machine that is switched off does not
 lose its projects.</p>
 <h2 id="getting-into-a-project"><a class="header" href="#getting-into-a-project">Getting into a project</a></h2>
-<pre><code class="language-sh">work ssh api                 # a shell in the project, wherever it is
-work ssh lab:api             # …on that machine specifically
-work ssh lab                 # just the machine
-work ssh lab:api -- 'git status'
-work ssh api --cd src        # start somewhere else
-work where api               # print the path (local) or the ssh command (remote)
+<pre><code class="language-sh">desk ssh api                 # a shell in the project, wherever it is
+desk ssh lab:api             # …on that machine specifically
+desk ssh lab                 # just the machine
+desk ssh lab:api -- 'git status'
+desk ssh api --cd src        # start somewhere else
+desk where api               # print the path (local) or the ssh command (remote)
 </code></pre>
-<p><code>work ssh</code> takes a machine or a project. On a remote project it opens a login shell already inside
+<p><code>desk ssh</code> takes a machine or a project. On a remote project it opens a login shell already inside
 the directory — one lookup and one <code>cd</code>, and it is the same command whether the project turns out to
 be here or three machines away. On a local project it is a shell in that directory.</p>
-<p>A bare name is read as a machine first, since <code>work ssh lab</code> reads as a machine; <code>--project</code> says
+<p>A bare name is read as a machine first, since <code>desk ssh lab</code> reads as a machine; <code>--project</code> says
 otherwise and <code>host:name</code> is never ambiguous.</p>
-<p><code>work where</code> prints instead of entering, which is what a shell function wants:</p>
-<pre><code class="language-sh">cd "$(work where api)"       # for a local project
+<p><code>desk where</code> prints instead of entering, which is what a shell function wants:</p>
+<pre><code class="language-sh">cd "$(desk where api)"       # for a local project
 </code></pre>
 <h2 id="what-is-uncommitted-everywhere"><a class="header" href="#what-is-uncommitted-everywhere">What is uncommitted, everywhere</a></h2>
-<pre><code class="language-sh">work status                  # only what needs attention
-work status --all            # including the clean ones
-work status --machine lab
-work status --local
+<pre><code class="language-sh">desk status                  # only what needs attention
+desk status --all            # including the clean ones
+desk status --machine lab
+desk status --local
 </code></pre>
 <p>One probe per machine, not per project — ten projects on one machine is one connection's worth of
 work. It reports dirty files, unpushed and behind commits, stashes, directories that are not
 repositories, and paths that have gone away:</p>
 <pre><code>local
-  work              8 dirty   develop
+  desk              8 dirty   develop
   hexe              8 dirty  1 unpushed   develop
 lab
   drop              2 dirty   develop
 </code></pre>
 <p>Silence is the good outcome: a repository with nothing to say gets no line, so what is left on the
 screen is the list of things to deal with. <code>--all</code> adds the clean ones, and the "no upstream" note —
-kept out of the default because work generates projects with a repository and no remote, so it would
+kept out of the default because desk generates projects with a repository and no remote, so it would
 be true of every new project forever.</p>
 <h2 id="getting-a-project-in"><a class="header" href="#getting-a-project-in">Getting a project in</a></h2>
 <p>A repository URL already says where a project belongs, so being asked for a path as well is being
 asked to repeat what you just typed.</p>
-<pre><code class="language-sh">work project clone termworks/work               # -&gt; ~/code/github.com/termworks/work
-work project clone git@gitlab.com:group/app.git
-work project clone owner/repo --machine lab     # clone it on the server instead
-work project clone owner/repo --root /srv --branch develop
-work project adopt ~/old/checkout               # move it into the layout and register it
-work project adopt . --in-place                 # register where it already is
+<pre><code class="language-sh">desk project clone termworks/desk               # -&gt; ~/code/github.com/termworks/desk
+desk project clone git@gitlab.com:group/app.git
+desk project clone owner/repo --machine lab     # clone it on the server instead
+desk project clone owner/repo --root /srv --branch develop
+desk project adopt ~/old/checkout               # move it into the layout and register it
+desk project adopt . --in-place                 # register where it already is
 </code></pre>
-<p>The layout is <code>&lt;root&gt;/&lt;host&gt;/&lt;owner&gt;/&lt;name&gt;</code>, and <code>WORK_CODE_ROOT</code> sets the root (default
+<p>The layout is <code>&lt;root&gt;/&lt;host&gt;/&lt;owner&gt;/&lt;name&gt;</code>, and <code>DESK_CODE_ROOT</code> sets the root (default
 <code>~/code</code>). The point of a layout is that two machines end up agreeing about where a project is
 without either being told — which is what makes a registry of projects across machines readable.</p>
 <p>Cloning registers the project, with its language read off what arrived. <code>--machine</code> does the whole
@@ -290,38 +290,38 @@ register it where it is.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="templates"><a class="header" href="#templates">Templates</a></h1>
 <p>Templates are copied safely with conflict detection, optional dry-runs, and
 explicit symlink handling.</p>
-<pre><code class="language-sh">work template add base --description "Base app" --path ./template
-work template apply base /tmp/new-app --name new_app --dry-run
-work template apply base /tmp/new-app --name new_app --skip-existing
+<pre><code class="language-sh">desk template add base --description "Base app" --path ./template
+desk template apply base /tmp/new-app --name new_app --dry-run
+desk template apply base /tmp/new-app --name new_app --skip-existing
 </code></pre>
 <p><code>--name</code> is optional only when the target path does not exist. In that case,
-work creates the directory and uses its final path component as the project
+desk creates the directory and uses its final path component as the project
 name:</p>
-<pre><code class="language-sh">work template apply base /tmp/new-app
+<pre><code class="language-sh">desk template apply base /tmp/new-app
 # creates /tmp/new-app and uses new-app as the project name
 </code></pre>
 <p>If the target exists, its path is treated only as the destination and an
 explicit name is required. This means <code>.</code> always requires <code>--name</code>:</p>
-<pre><code class="language-sh">work template apply base . --name new_app
+<pre><code class="language-sh">desk template apply base . --name new_app
 </code></pre>
 <p>Bundled starter templates are available for Go, Zig, Nim, Rust, C++, and
 Python:</p>
-<pre><code class="language-sh">work init
-work template builtins list
-work template apply go /tmp/my-go-tool --name my_go_tool
-work template apply zig /tmp/my-zig-tool --name my_zig_tool
-work template apply nim /tmp/my-nim-tool --name my_nim_tool
-work template apply rust /tmp/my-rust-lib --name my_rust_lib
-work template apply cpp /tmp/my-cpp-lib --name my_cpp_lib
-work template apply python /tmp/my-python-tool --name my_python_tool
+<pre><code class="language-sh">desk init
+desk template builtins list
+desk template apply go /tmp/my-go-tool --name my_go_tool
+desk template apply zig /tmp/my-zig-tool --name my_zig_tool
+desk template apply nim /tmp/my-nim-tool --name my_nim_tool
+desk template apply rust /tmp/my-rust-lib --name my_rust_lib
+desk template apply cpp /tmp/my-cpp-lib --name my_cpp_lib
+desk template apply python /tmp/my-python-tool --name my_python_tool
 </code></pre>
 <p>Python defaults to the <code>nix</code> flavour: Python, the build backend, pytest, and
 Ruff are composed with <code>python.withPackages</code> in <code>flake.nix</code>, and no virtual
 environment is created. Optional environment-manager flavours keep the manager
 itself available through Nix:</p>
-<pre><code class="language-sh">work template apply python /tmp/my-uv-tool --name my_uv_tool --flavour uv
-work template apply python /tmp/my-pixi-tool --name my_pixi_tool --flavour pixi
-work template apply python /tmp/my-mamba-tool --name my_mamba_tool --flavour micromamba
+<pre><code class="language-sh">desk template apply python /tmp/my-uv-tool --name my_uv_tool --flavour uv
+desk template apply python /tmp/my-pixi-tool --name my_pixi_tool --flavour pixi
+desk template apply python /tmp/my-mamba-tool --name my_mamba_tool --flavour micromamba
 </code></pre>
 <p><code>--flavor</code> is accepted as an alias for <code>--flavour</code>. The generated <code>.make.lua</code>
 provides <code>make setup</code>; the <code>uv</code>, <code>pixi</code>, and <code>micromamba</code> flavours create their
@@ -357,8 +357,8 @@ contents are installed into <code>~/.config/&lt;project&gt;/</code> — <code>co
 <p>The <code>config/</code> it installs is the one at the top of the checkout — asked of git, not assumed from
 the working directory — so it works from any directory in the tree. Each entry is mirrored on its
 own, so files you added to the destination yourself are left alone.</p>
-<p>work installs its own templates the same way: they live in <code>config/templates/</code> in the checkout, and
-<code>make configs</code> puts them in <code>~/.config/work/templates/</code>.</p>
+<p>desk installs its own templates the same way: they live in <code>config/templates/</code> in the checkout, and
+<code>make configs</code> puts them in <code>~/.config/desk/templates/</code>.</p>
 <h3 id="releasing"><a class="header" href="#releasing">Releasing</a></h3>
 <p>Every template ships the same <code>.github/workflows/release.yml</code>, and it is the same one in every
 language — only the build command and what goes in the tarball differ.</p>
@@ -381,7 +381,7 @@ conda package, so there is no arm64 toolchain for the flake to unpack.</p>
 <p><code>workflow_dispatch</code> takes an existing tag, for rebuilding an asset that failed without cutting
 another release.</p>
 <h3 id="a-generated-project-is-a-repository"><a class="header" href="#a-generated-project-is-a-repository">A generated project is a repository</a></h3>
-<p><code>work template apply</code> finishes by running <code>git init</code>, staging what it wrote, and <code>git flow init -d --preset=classic</code>, so a new project starts on <code>develop</code> with <code>main</code> beside it, the <code>feature/</code>,
+<p><code>desk template apply</code> finishes by running <code>git init</code>, staging what it wrote, and <code>git flow init -d --preset=classic</code>, so a new project starts on <code>develop</code> with <code>main</code> beside it, the <code>feature/</code>,
 <code>release/</code> and <code>hotfix/</code> prefixes configured, and one commit holding the generated files. The
 recipes assume this: <code>make release</code> runs <code>git-rel</code>, which refuses to run anywhere but <code>develop</code>.</p>
 <p>Staging is not a nicety. A flake only sees files git knows about, so a repository where nothing is
@@ -396,7 +396,7 @@ never what was wanted</li>
 still created, and the line names which of the two it was</li>
 </ul>
 <h3 id="where-the-version-lives"><a class="header" href="#where-the-version-lives">Where the version lives</a></h3>
-<p>There is no version file of work's own. Each generated project keeps its version where its own
+<p>There is no version file of desk's own. Each generated project keeps its version where its own
 language already keeps it, which is also where <a href="https://github.com/bresilla"><code>veri</code></a> — the bumper
 behind <code>make release</code> — looks for it:</p>
 <div class="table-wrapper"><table><thead><tr><th>template</th><th>version read from</th></tr></thead><tbody>
@@ -470,16 +470,16 @@ own source, build, test, and workflow files. Python adds a shared Python base
 plus one selected environment flavour overlay.</p>
 <p>A generated project is driven by <code>.make.lua</code> and <code>.env.lua</code> rather than a
 Makefile and an <code>.envrc</code>, so the same <code>make build</code> / <code>make test</code> / <code>make verify</code>
-recipes work in every language work generates.</p>
+recipes work in every language desk generates.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="templates-as-plugins"><a class="header" href="#templates-as-plugins">Templates as plugins</a></h1>
 <p>A template is a directory you can install from somewhere else, and it can carry logic of its own.
 It is still called a template, and the bundled ones still ship — what changed is that a template is
 no longer only a pile of files.</p>
-<pre><code class="language-sh">work template install ~/src/my-template
-work template install github:someone/repo@v1.2.0
-work template installed
-work template allow my-template
-work template uninstall my-template
+<pre><code class="language-sh">desk template install ~/src/my-template
+desk template install github:someone/repo@v1.2.0
+desk template installed
+desk template allow my-template
+desk template uninstall my-template
 </code></pre>
 <h2 id="what-a-template-is"><a class="header" href="#what-a-template-is">What a template is</a></h2>
 <pre><code class="language-text">my-template/
@@ -487,51 +487,51 @@ work template uninstall my-template
   init.lua        optional: what it does — loaded only when the template is used
   …the files
 </code></pre>
-<p><code>template.lua</code> is the manifest and it is inert by design: it is read with the ordinary <code>work</code>
+<p><code>template.lua</code> is the manifest and it is inert by design: it is read with the ordinary <code>desk</code>
 prelude and nothing that reaches the machine, so <code>install</code> can show you what a template <em>claims</em>
 without running it. <code>init.lua</code> is where behaviour lives, and it is not read at install time at all.</p>
 <p>Neither file is copied into the projects a template generates.</p>
 <h2 id="installing"><a class="header" href="#installing">Installing</a></h2>
 <p>A source is a directory on this machine, or a git repository <strong>at a revision</strong>:</p>
-<pre><code class="language-sh">work template install ./my-template
-work template install github:user/repo@v1.0.0
-work template install https://example.com/t.git@a1b2c3d
-work template install file:///srv/mirror/t.git@v2      # a local mirror
+<pre><code class="language-sh">desk template install ./my-template
+desk template install github:user/repo@v1.0.0
+desk template install https://example.com/t.git@a1b2c3d
+desk template install file:///srv/mirror/t.git@v2      # a local mirror
 </code></pre>
 <p>The revision is not optional for a git source. Without one, <code>install</code> takes whatever the branch
 says today and something else tomorrow — and the trust check below would then refuse to load it the
 morning after every upstream commit, which teaches people to run <code>allow</code> without reading. That is
 worse than having no gate.</p>
 <p>Installing prints what the template declares, then keeps it under
-<code>$XDG_DATA_HOME/work/templates/&lt;name&gt;</code> and registers it, so <code>work template apply</code> works straight
+<code>$XDG_DATA_HOME/desk/templates/&lt;name&gt;</code> and registers it, so <code>desk template apply</code> works straight
 away.</p>
 <h2 id="trust"><a class="header" href="#trust">Trust</a></h2>
-<p><code>install</code> records what the template's <code>.lua</code> files hashed to. <code>work template installed</code> recomputes
+<p><code>install</code> records what the template's <code>.lua</code> files hashed to. <code>desk template installed</code> recomputes
 and compares:</p>
-<pre><code>  my-template   github:user/repo@v1.0.0   CHANGED — run `work template allow my-template`
+<pre><code>  my-template   github:user/repo@v1.0.0   CHANGED — run `desk template allow my-template`
 </code></pre>
 <p>So editing an installed template, or pulling a new revision over it, is visible rather than picked
-up silently. <code>work template allow &lt;name&gt;</code> agrees to what is there now.</p>
+up silently. <code>desk template allow &lt;name&gt;</code> agrees to what is there now.</p>
 <p>Only <code>.lua</code> is hashed. Editing a README is not a change to what a template will do, and hashing it
 would make every documentation edit a refusal.</p>
-<p>A template work did not install — the bundled tree, or something you wrote by hand in your config
+<p>A template desk did not install — the bundled tree, or something you wrote by hand in your config
 directory — is <em>unmanaged</em>, not untrusted. Gating those would be a refusal with no remedy.</p>
 <h2 id="logic"><a class="header" href="#logic">Logic</a></h2>
 <p><code>init.lua</code> runs when the template is used. Its hooks are scoped to the template it belongs to.</p>
 <h3 id="deciding-whether-to-apply-at-all"><a class="header" href="#deciding-whether-to-apply-at-all">Deciding whether to apply at all</a></h3>
-<pre><code class="language-lua">local work = require("work")
+<pre><code class="language-lua">local desk = require("desk")
 
-work.on.check(function(ctx)
-  if not work.sys.has("nix") then
-    work.warn("nix is not installed — the flake will be written but you cannot enter the shell")
+desk.on.check(function(ctx)
+  if not desk.sys.has("nix") then
+    desk.warn("nix is not installed — the flake will be written but you cannot enter the shell")
   end
 end)
 </code></pre>
 <p>Return <code>{ refuse = "why" }</code> to stop the apply. Returning nothing carries on, which is the common
 case: warning is usually the right answer, and it is what happens by default.</p>
 <h3 id="deciding-file-by-file"><a class="header" href="#deciding-file-by-file">Deciding file by file</a></h3>
-<pre><code class="language-lua">work.on.file(function(file)
-  if file.rel == "flake.nix" and not work.sys.has("nix") then
+<pre><code class="language-lua">desk.on.file(function(file)
+  if file.rel == "flake.nix" and not desk.sys.has("nix") then
     return { skip = true }
   end
 end)
@@ -539,22 +539,22 @@ end)
 <p>A skipped file is left out of the plan as well, so <code>--dry-run</code> shows what would really be written.</p>
 <h3 id="what-a-template-can-ask"><a class="header" href="#what-a-template-can-ask">What a template can ask</a></h3>
 <div class="table-wrapper"><table><thead><tr><th></th><th></th></tr></thead><tbody>
-<tr><td><code>work.sys.has(cmd)</code></td><td>is this command on <code>$PATH</code></td></tr>
-<tr><td><code>work.sys.exists(path)</code></td><td>a file or a directory, either counts</td></tr>
-<tr><td><code>work.sys.env(name)</code></td><td>the variable, or <code>nil</code> when unset</td></tr>
-<tr><td><code>work.warn(msg)</code></td><td>to stderr</td></tr>
-<tr><td><code>work.info(msg)</code></td><td>to stdout</td></tr>
+<tr><td><code>desk.sys.has(cmd)</code></td><td>is this command on <code>$PATH</code></td></tr>
+<tr><td><code>desk.sys.exists(path)</code></td><td>a file or a directory, either counts</td></tr>
+<tr><td><code>desk.sys.env(name)</code></td><td>the variable, or <code>nil</code> when unset</td></tr>
+<tr><td><code>desk.warn(msg)</code></td><td>to stderr</td></tr>
+<tr><td><code>desk.info(msg)</code></td><td>to stdout</td></tr>
 </tbody></table>
 </div>
 <p>All reads and messages. Nothing here runs a command on the template's behalf.</p>
 <p>The context every hook receives carries <code>template</code>, <code>flavour</code>, <code>name</code> and <code>path</code>; <code>on.file</code> adds
 <code>rel</code>.</p>
 <h3 id="registered-from-a-user-config-instead"><a class="header" href="#registered-from-a-user-config-instead">Registered from a user config instead</a></h3>
-<p>The same hooks work in <code>~/.config/work/init.lua</code>. Registered there they have no owning template, so
+<p>The same hooks work in <code>~/.config/desk/init.lua</code>. Registered there they have no owning template, so
 they apply to <strong>every</strong> template — one rule, and it reads the same in both places.</p>
 <h2 id="what-it-cannot-do"><a class="header" href="#what-it-cannot-do">What it cannot do</a></h2>
 <ul>
-<li><strong>Sandbox anything.</strong> A template's <code>init.lua</code> is Lua with the <code>work</code> API. The hash gate decides
+<li><strong>Sandbox anything.</strong> A template's <code>init.lua</code> is Lua with the <code>desk</code> API. The hash gate decides
 whether you trust it, not what it may do once you have.</li>
 <li><strong>Resolve dependencies, or find templates by name.</strong> There is no registry. A template that needs
 another says so in prose.</li>
@@ -562,46 +562,46 @@ another says so in prose.</li>
 remaining hooks still run.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="agents-skills-and-rules"><a class="header" href="#agents-skills-and-rules">Agents, skills, and rules</a></h1>
-<p><code>work</code> manages one canonical set of coding-agent configuration and applies it across every
+<p><code>desk</code> manages one canonical set of coding-agent configuration and applies it across every
 installed tool on your machine: Claude Code, Codex, OpenCode, Gemini CLI / Antigravity, and Muse.</p>
 <h2 id="skills"><a class="header" href="#skills">Skills</a></h2>
 <p>A skill is a folder containing a <code>SKILL.md</code> (plus optional <code>references/</code>, <code>scripts/</code>, <code>assets/</code>).</p>
-<pre><code class="language-sh">work skill install https://github.com/owner/repo   # inspects skills/, opens interactive tree picker
-work skill install https://github.com/owner/repo --all
-work skill update [NAME]                           # refresh git-installed skills from upstream
-work skill pull                                    # mirror skills locally and symlink into agents
-work skill list                                    # show symlink status per agent folder
+<pre><code class="language-sh">desk skill install https://github.com/owner/repo   # inspects skills/, opens interactive tree picker
+desk skill install https://github.com/owner/repo --all
+desk skill update [NAME]                           # refresh git-installed skills from upstream
+desk skill pull                                    # mirror skills locally and symlink into agents
+desk skill list                                    # show symlink status per agent folder
 </code></pre>
-<p>Pulled skills live in <code>~/.local/share/work/server/skills/</code> and are symlinked into
-<code>~/.claude/skills</code>, <code>~/.codex/skills</code>, and <code>~/.agents/skills</code> (override with <code>WORK_SKILL_TARGETS</code>).</p>
+<p>Pulled skills live in <code>~/.local/share/desk/server/skills/</code> and are symlinked into
+<code>~/.claude/skills</code>, <code>~/.codex/skills</code>, and <code>~/.agents/skills</code> (override with <code>DESK_SKILL_TARGETS</code>).</p>
 <h2 id="agent-profiles"><a class="header" href="#agent-profiles">Agent profiles</a></h2>
 <p>An agent profile is an <code>AGENT.md</code> with YAML frontmatter (<code>name</code>, <code>description</code>, <code>model</code>, <code>skills</code>,
 <code>tools.allow</code>, <code>tools.ask</code>, <code>tools.deny</code>, <code>default</code>) and a Markdown prompt body.</p>
-<pre><code class="language-sh">work agent new reviewer "Reviews diffs for bugs"
-work agent edit reviewer
-work agent pull --notes
+<pre><code class="language-sh">desk agent new reviewer "Reviews diffs for bugs"
+desk agent edit reviewer
+desk agent pull --notes
 </code></pre>
-<p><code>work agent pull</code> renders each profile into every installed tool's native format. Where a tool
+<p><code>desk agent pull</code> renders each profile into every installed tool's native format. Where a tool
 cannot express a rule, the stricter reading wins and is reported with <code>--notes</code>.</p>
 <h2 id="rules"><a class="header" href="#rules">Rules</a></h2>
 <p>Standing instructions live in <code>AGENTS.md</code>:</p>
 <ul>
-<li><strong>Global rules</strong> (<code>work rules edit</code>) are written into each installed tool's home directory
+<li><strong>Global rules</strong> (<code>desk rules edit</code>) are written into each installed tool's home directory
 (<code>~/.claude/CLAUDE.md</code>, <code>~/.gemini/GEMINI.md</code>, <code>~/.codex/AGENTS.md</code>, etc.).</li>
-<li><strong>Project rules</strong> (<code>work rules edit --project NAME</code>) are written into that project's <code>AGENTS.md</code>
-— the only file <code>work</code> ever writes inside a project checkout.</li>
+<li><strong>Project rules</strong> (<code>desk rules edit --project NAME</code>) are written into that project's <code>AGENTS.md</code>
+— the only file <code>desk</code> ever writes inside a project checkout.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="machines"><a class="header" href="#machines">Machines</a></h1>
 <p>Machines store SSH targets and host interfaces, and drive a tight SSH
 integration: <code>connect</code>, <code>check --ssh</code>, and <code>sync</code> all reuse one <strong>ControlMaster
 socket</strong> per machine+interface, so the first connection stays open for ~60s and
 every later operation piggybacks on it (no repeated handshakes).</p>
-<pre><code class="language-sh">work machine add lab 127.0.0.1:22:local --username "$USER"
-work machine add bastion 10.0.0.5:22:local --username ops \
+<pre><code class="language-sh">desk machine add lab 127.0.0.1:22:local --username "$USER"
+desk machine add bastion 10.0.0.5:22:local --username ops \
   --proxy-jump gate.example.com --forward-agent
-work machine ssh-config lab
-work machine connect lab --dry-run
-work machine check lab --ssh --timeout 2000
+desk machine ssh-config lab
+desk machine connect lab --dry-run
+desk machine check lab --ssh --timeout 2000
 </code></pre>
 <h2 id="per-machine-ssh-options"><a class="header" href="#per-machine-ssh-options">Per-machine SSH options</a></h2>
 <ul>
@@ -612,19 +612,19 @@ work machine check lab --ssh --timeout 2000
 <p>These are stored on the machine and applied by <code>connect</code>, <code>check --ssh</code>, the
 generated <code>ssh-config</code>, and by <code>sync</code> (via rsync's <code>--rsh</code>).</p>
 <h2 id="commands"><a class="header" href="#commands">Commands</a></h2>
-<pre><code class="language-sh">work machine add NAME IP[:PORT][:IFACE]... [-u USER] [-k KEY] [-J PROXY] [-A]
-work machine set NAME [-u USER] [-k KEY] [-J PROXY] [-A|--no-forward-agent]
-work machine list [--raw] [--json]
-work machine info NAME
-work machine ssh-config [NAME]          # IdentitiesOnly, StrictHostKeyChecking
+<pre><code class="language-sh">desk machine add NAME IP[:PORT][:IFACE]... [-u USER] [-k KEY] [-J PROXY] [-A]
+desk machine set NAME [-u USER] [-k KEY] [-J PROXY] [-A|--no-forward-agent]
+desk machine list [--raw] [--json]
+desk machine info NAME
+desk machine ssh-config [NAME]          # IdentitiesOnly, StrictHostKeyChecking
                                        # accept-new, ControlMaster, ProxyJump…
-work machine check NAME [--ssh] [--timeout MS]   # TCP by default; --ssh = auth test
-work machine check --all [--ssh]
-work machine connect NAME [--interface IFACE] [--command CMD] [--dry-run]
-work machine host add/remove NAME IP[:PORT][:IFACE]
-work machine rename OLD NEW
-work machine pick
-work machine remove NAME
+desk machine check NAME [--ssh] [--timeout MS]   # TCP by default; --ssh = auth test
+desk machine check --all [--ssh]
+desk machine connect NAME [--interface IFACE] [--command CMD] [--dry-run]
+desk machine host add/remove NAME IP[:PORT][:IFACE]
+desk machine rename OLD NEW
+desk machine pick
+desk machine remove NAME
 </code></pre>
 <p>The interface name (the third <code>IP:PORT:IFACE</code> field) must be <code>local</code> or a real
 network interface on this machine — it labels the route, not the remote side.</p>
@@ -638,17 +638,17 @@ but my key is rejected" is the failure you care about.</li>
 <h2 id="tags-and-addressing-a-group"><a class="header" href="#tags-and-addressing-a-group">Tags, and addressing a group</a></h2>
 <p>A machine can carry tags, and a tag is how a command names a group without listing it — a list goes
 stale the moment the fleet changes.</p>
-<pre><code class="language-sh">work machine add gpu-1 10.0.0.5 --tag gpu --tag lab
-work machine tag gpu-1 cuda
-work machine untag gpu-1 lab
-work machine list                       # the Tags column
+<pre><code class="language-sh">desk machine add gpu-1 10.0.0.5 --tag gpu --tag lab
+desk machine tag gpu-1 cuda
+desk machine untag gpu-1 lab
+desk machine list                       # the Tags column
 </code></pre>
 <p>Every command below takes <code>NAME</code>, <code>--tag TAG</code> (repeatable), or <code>--all</code>.</p>
 <h2 id="running-a-command-on-machines"><a class="header" href="#running-a-command-on-machines">Running a command on machines</a></h2>
-<pre><code class="language-sh">work machine run lab -- uptime
-work machine run --tag gpu -- nvidia-smi --query-gpu=name --format=csv
-work machine run --all --timeout 5000 -- 'systemctl is-active docker'
-work machine run --tag gpu --quiet -- hostname | sort
+<pre><code class="language-sh">desk machine run lab -- uptime
+desk machine run --tag gpu -- nvidia-smi --query-gpu=name --format=csv
+desk machine run --all --timeout 5000 -- 'systemctl is-active docker'
+desk machine run --tag gpu --quiet -- hostname | sort
 </code></pre>
 <p>Everything after <code>--</code> is handed to the remote shell as one string, so quoting is the remote's
 business rather than something that has to survive being split and rejoined here.</p>
@@ -660,9 +660,9 @@ the rest.</p>
 <p><code>BatchMode</code> is forced on: nothing here is attached to a terminal, so a machine that wants a
 passphrase fails and says so instead of quietly waiting on a prompt nobody can see.</p>
 <h2 id="what-a-machine-is"><a class="header" href="#what-a-machine-is">What a machine is</a></h2>
-<pre><code class="language-sh">work machine facts --all              # collect once, then read from cache
-work machine facts --all --refresh    # ask again
-work machine facts lab --json
+<pre><code class="language-sh">desk machine facts --all              # collect once, then read from cache
+desk machine facts --all --refresh    # ask again
+desk machine facts lab --json
 </code></pre>
 <p>One shell script per machine — os, kernel, arch, cpus, memory, disk, uptime — collected in a single
 round trip and kept in the data directory. It is not configuration: nobody edits it, and losing it
@@ -671,10 +671,10 @@ costs one round trip.</p>
  lab      Ubuntu 26.04 LTS  x86_64  24    14Gi / 58Gi  222G / 915G (26%)  up 12 hours
 </code></pre>
 <h2 id="moving-files"><a class="header" href="#moving-files">Moving files</a></h2>
-<pre><code class="language-sh">work machine push ./dist/app lab:/srv/app/          # one or many sources
-work machine push ./config --tag web /etc/myapp/    # the same file to a group
-work machine pull lab:/var/log/app.log ./logs/
-work machine push --dry-run ./big lab:/srv/
+<pre><code class="language-sh">desk machine push ./dist/app lab:/srv/app/          # one or many sources
+desk machine push ./config --tag web /etc/myapp/    # the same file to a group
+desk machine pull lab:/var/log/app.log ./logs/
+desk machine push --dry-run ./big lab:/srv/
 </code></pre>
 <p>rsync over the same SSH options everything else uses, so a transfer shares the ControlMaster socket
 rather than opening a second connection. The remote side is the argument with the colon, which is
@@ -682,36 +682,36 @@ what scp and rsync already taught your fingers.</p>
 <p><code>pull</code> takes exactly one machine: two would write to the same local path, and the second would
 silently win.</p>
 <h2 id="port-forwards-you-can-name"><a class="header" href="#port-forwards-you-can-name">Port forwards you can name</a></h2>
-<pre><code class="language-sh">work machine tunnel add db lab --local 5433:localhost:5432
-work machine tunnel add www lab --remote 8080:localhost:80
-work machine tunnel add proxy lab --dynamic 1080
-work machine tunnel start db
-work machine tunnel list
-work machine tunnel stop db
+<pre><code class="language-sh">desk machine tunnel add db lab --local 5433:localhost:5432
+desk machine tunnel add www lab --remote 8080:localhost:80
+desk machine tunnel add proxy lab --dynamic 1080
+desk machine tunnel start db
+desk machine tunnel list
+desk machine tunnel stop db
 </code></pre>
 <p>A forward is three numbers and a host, typed correctly, every time you want it. Naming one is the
 difference between remembering <code>-L 5433:localhost:5432</code> and typing <code>tunnel start db</code>.</p>
 <p>A tunnel gets its <strong>own</strong> ssh connection rather than the shared multiplexed one. With
-<code>ControlMaster</code> on, the forward is handed to the persistent master and the process work started
+<code>ControlMaster</code> on, the forward is handed to the persistent master and the process desk started
 exits — leaving a working tunnel that <code>list</code> reports as down and <code>stop</code> cannot stop.</p>
 <p><code>--foreground</code> runs it in this terminal instead of the background, for when you want to watch it or
 kill it with ctrl-c.</p>
 <h2 id="an-ssh-config-for-everything-else"><a class="header" href="#an-ssh-config-for-everything-else">An ssh config for everything else</a></h2>
-<pre><code class="language-sh">work machine ssh-config            # print it
-work machine ssh-config lab
-work machine ssh-config --write    # install it
+<pre><code class="language-sh">desk machine ssh-config            # print it
+desk machine ssh-config lab
+desk machine ssh-config --write    # install it
 </code></pre>
-<p><code>--write</code> puts every machine into <code>~/.ssh/work.config</code> and adds one <code>Include work.config</code> line at
+<p><code>--write</code> puts every machine into <code>~/.ssh/desk.config</code> and adds one <code>Include desk.config</code> line at
 the top of <code>~/.ssh/config</code>. After that, <code>ssh lab</code>, <code>scp file lab:/tmp</code>, <code>rsync</code>, and
-<code>git clone lab:/srv/repo.git</code> all work with no work in the way.</p>
-<p>Each machine gets a block for its bare name, pointing at the route work would take, and one per
-interface for reaching a specific route on purpose. The file is work's — it is rewritten whole, so
-change the machine with <code>work machine set</code> rather than editing it. The <code>Include</code> goes first because
+<code>git clone lab:/srv/repo.git</code> all work with no desk in the way.</p>
+<p>Each machine gets a block for its bare name, pointing at the route desk would take, and one per
+interface for reaching a specific route on purpose. The file is desk's — it is rewritten whole, so
+change the machine with <code>desk machine set</code> rather than editing it. The <code>Include</code> goes first because
 ssh takes the first value it sees for each option, so one added at the bottom loses to anything
 above it.</p>
-<div style="break-before: page; page-break-before: always;"></div><h1 id="sync-work-sync"><a class="header" href="#sync-work-sync">Sync (<code>work sync</code>)</a></h1>
-<p><code>work sync</code> synchronizes a registered project with a directory on a remote
-machine using <strong>rsync over SSH</strong>. work builds the rsync command from the
+<div style="break-before: page; page-break-before: always;"></div><h1 id="sync-desk-sync"><a class="header" href="#sync-desk-sync">Sync (<code>desk sync</code>)</a></h1>
+<p><code>desk sync</code> synchronizes a registered project with a directory on a remote
+machine using <strong>rsync over SSH</strong>. desk builds the rsync command from the
 project (local path) and the machine (SSH target) you already have registered,
 and reuses the machine's <strong>ControlMaster socket</strong> so <code>connect</code>, <code>check --ssh</code>,
 and <code>sync</code> share one SSH connection.</p>
@@ -723,18 +723,18 @@ and <code>sync</code> share one SSH connection.</p>
 agent forwarding),</li>
 <li>a <strong>remote path</strong> on that machine.</li>
 </ul>
-<pre><code class="language-sh">work sync add app-lab \
+<pre><code class="language-sh">desk sync add app-lab \
   --project app \
   --machine lab \
   --remote /srv/app \
   --direction push \
   --exclude .git --exclude node_modules
 
-work sync run app-lab              # push
-work sync run app-lab --dry-run    # print the exact rsync command
-work sync run app-lab --direction pull   # remote -&gt; local
+desk sync run app-lab              # push
+desk sync run app-lab --dry-run    # print the exact rsync command
+desk sync run app-lab --direction pull   # remote -&gt; local
 </code></pre>
-<h2 id="what-work-runs"><a class="header" href="#what-work-runs">What work runs</a></h2>
+<h2 id="what-desk-runs"><a class="header" href="#what-desk-runs">What desk runs</a></h2>
 <p>Something equivalent to:</p>
 <pre><code class="language-sh">rsync --archive --verbose --human-readable --compress \
       [--delete] [--exclude=PAT ...] \
@@ -748,13 +748,13 @@ work sync run app-lab --direction pull   # remote -&gt; local
 <li><code>--dry-run</code> adds rsync <code>-n</code> and prints the full command without transferring.</li>
 </ul>
 <h2 id="commands-1"><a class="header" href="#commands-1">Commands</a></h2>
-<pre><code class="language-sh">work sync add NAME --project P --machine M --remote PATH [options]
-work sync list [--raw]
-work sync info NAME [--json]
-work sync run NAME [--dry-run] [--delete] [--direction push|pull]
-work sync set NAME [--remote PATH] [--direction push|pull] [--delete|--no-delete] [--exclude ...]
-work sync rename OLD NEW
-work sync remove NAME
+<pre><code class="language-sh">desk sync add NAME --project P --machine M --remote PATH [options]
+desk sync list [--raw]
+desk sync info NAME [--json]
+desk sync run NAME [--dry-run] [--delete] [--direction push|pull]
+desk sync set NAME [--remote PATH] [--direction push|pull] [--delete|--no-delete] [--exclude ...]
+desk sync rename OLD NEW
+desk sync remove NAME
 </code></pre>
 <p>One endpoint is always the local machine. Sync targets resolve the project and
 machine from the existing registries, so adding <code>--proxy-jump</code>/<code>--forward-agent</code>
@@ -762,13 +762,13 @@ to the machine automatically applies to its sync targets too.</p>
 <h2 id="syncing-a-project-between-hosts"><a class="header" href="#syncing-a-project-between-hosts">Syncing a project between hosts</a></h2>
 <p>The commands above are a registry of named targets you set up once and run again. This is the other
 half: an ad-hoc copy between two machines, named the way everything else names projects.</p>
-<pre><code class="language-sh">work sync project api tron                  # this project, onto that machine
-work sync project lab:api local             # bring it back
-work sync project lab:api tron:api          # between two machines
-work sync project api tron --to /srv/api    # a different path on the far side
-work sync project api tron --delete --exclude target --exclude .direnv
-work sync project api tron --dry-run        # print the plan, touch nothing
-work sync project api tron --register       # …and record it as a project on tron
+<pre><code class="language-sh">desk sync project api tron                  # this project, onto that machine
+desk sync project lab:api local             # bring it back
+desk sync project lab:api tron:api          # between two machines
+desk sync project api tron --to /srv/api    # a different path on the far side
+desk sync project api tron --delete --exclude target --exclude .direnv
+desk sync project api tron --dry-run        # print the plan, touch nothing
+desk sync project api tron --register       # …and record it as a project on tron
 </code></pre>
 <p><code>SOURCE</code> is a registered project (<code>name</code>, or <code>host:name</code> when the bare name is ambiguous).
 <code>DEST</code> is a machine, or a project on one. A machine on its own means <em>the same project, over there</em>,
@@ -779,33 +779,33 @@ has; else the source's path, which keeps a project in the same place on every ma
 twice the transfer and still the right default: rsync cannot talk between two remote hosts on its
 own, and the alternative needs the source to be able to ssh to the destination, which usually is not
 set up and fails confusingly when it is not.</p>
-<pre><code class="language-sh">work sync project lab:api tron --direct     # run rsync on lab instead
+<pre><code class="language-sh">desk sync project lab:api tron --direct     # run rsync on lab instead
 </code></pre>
 <p><code>--direct</code> is for when it is set up: rsync runs on the source machine and connects onward itself.</p>
-<p><code>--register</code> records the copy, so <code>work machine list</code> and <code>work project list</code> show the project on
+<p><code>--register</code> records the copy, so <code>desk machine list</code> and <code>desk project list</code> show the project on
 both machines afterwards — which is the point of the machine being part of a project's identity.</p>
-<div style="break-before: page; page-break-before: always;"></div><h1 id="environment-work-env"><a class="header" href="#environment-work-env">Environment (<code>work env</code>)</a></h1>
-<p><code>work env</code> is a direnv-compatible environment loader. The <code>.envrc</code> file is
-executable bash and the source of truth. work watches the current directory
+<div style="break-before: page; page-break-before: always;"></div><h1 id="environment-desk-env"><a class="header" href="#environment-desk-env">Environment (<code>desk env</code>)</a></h1>
+<p><code>desk env</code> is a direnv-compatible environment loader. The <code>.envrc</code> file is
+executable bash and the source of truth. desk watches the current directory
 (and parents) for a <code>.envrc</code>, runs it in a bash subshell, captures the resulting
 exported variables, and applies only the diff to your shell.</p>
 <h2 id="shell-hook"><a class="header" href="#shell-hook">Shell hook</a></h2>
 <p>Add one line to your shell rc file:</p>
 <pre><code class="language-sh"># bash (~/.bashrc) or zsh (~/.zshrc)
-eval "$(work env hook bash)"     # or: zsh
+eval "$(desk env hook bash)"     # or: zsh
 # fish (~/.config/fish/config.fish)
-work env hook fish | source
+desk env hook fish | source
 </code></pre>
-<p>Before each prompt the hook calls <code>work env export &lt;shell&gt;</code>, which loads or
+<p>Before each prompt the hook calls <code>desk env export &lt;shell&gt;</code>, which loads or
 unloads variables depending on the current directory.</p>
 <h2 id="authorization"><a class="header" href="#authorization">Authorization</a></h2>
 <p><code>.envrc</code> is executable bash, so it must be explicitly authorized before it runs:</p>
 <pre><code class="language-sh">cd ~/code/myapp
 echo 'export DATABASE_URL=postgres://localhost/myapp' &gt; .envrc
-work env allow          # authorizes the .envrc in the current directory
+desk env allow          # authorizes the .envrc in the current directory
 </code></pre>
 <p>Editing the <code>.envrc</code> invalidates the authorization (the file hash changes); run
-<code>work env allow</code> again. Revoke with <code>work env deny</code>.</p>
+<code>desk env allow</code> again. Revoke with <code>desk env deny</code>.</p>
 <h2 id="the-envrc-file"><a class="header" href="#the-envrc-file">The <code>.envrc</code> file</a></h2>
 <p>A trimmed copy of direnv's stdlib is sourced before your <code>.envrc</code>, so these
 helpers are available: <code>PATH_add</code>, <code>path_add</code>, <code>dotenv</code>, <code>source_env</code>,
@@ -817,17 +817,17 @@ PATH_add bin
 dotenv_if_exists .env.local
 </code></pre>
 <h2 id="commands-2"><a class="header" href="#commands-2">Commands</a></h2>
-<pre><code class="language-sh">work env export bash|zsh|fish|json   # emit the env diff (hook-driven)
-work env hook bash|zsh|fish          # print the shell hook
-work env allow [PATH]                # authorize the .envrc at PATH (default: cwd)
-work env deny [PATH]                 # revoke authorization
-work env status                      # cwd resolution, allow state, loaded vars
+<pre><code class="language-sh">desk env export bash|zsh|fish|json   # emit the env diff (hook-driven)
+desk env hook bash|zsh|fish          # print the shell hook
+desk env allow [PATH]                # authorize the .envrc at PATH (default: cwd)
+desk env deny [PATH]                 # revoke authorization
+desk env status                      # cwd resolution, allow state, loaded vars
 </code></pre>
 <h2 id="how-it-works"><a class="header" href="#how-it-works">How it works</a></h2>
-<p>State travels per-shell-session via the <code>WORK_DIFF</code> environment variable, which
+<p>State travels per-shell-session via the <code>DESK_DIFF</code> environment variable, which
 holds a <em>reversible</em> diff (original values + applied values). On each prompt:</p>
 <ol>
-<li>work reverts the previously-applied overlay, restoring a pristine
+<li>desk reverts the previously-applied overlay, restoring a pristine
 baseline.</li>
 <li>it re-runs <code>.envrc</code> against that pristine baseline (so values like <code>PATH</code>
 never accumulate across cycles);</li>
@@ -836,18 +836,18 @@ emits only the <code>export</code>/<code>unset</code> changes for the shell to <
 </ol>
 <p>This mirrors direnv's <code>DIRENV_DIFF</code> model.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="git-vault-and-sync"><a class="header" href="#git-vault-and-sync">Git vault and sync</a></h1>
-<p><code>work</code> stores projects, tasks, plans, docs, skills, agents, rules, and templates in a plain
+<p><code>desk</code> stores projects, tasks, plans, docs, skills, agents, rules, and templates in a plain
 <strong>Files + Git vault</strong> — no database and no domain required.</p>
 <h2 id="initializing-a-vault"><a class="header" href="#initializing-a-vault">Initializing a vault</a></h2>
-<pre><code class="language-sh">work init --vault                                  # local git vault at ~/.local/share/work/vault
-work init --git git@github.com:you/my-work.git     # clone or attach a remote git repository
+<pre><code class="language-sh">desk init --vault                                  # local git vault at ~/.local/share/desk/vault
+desk init --git git@github.com:you/my-desk.git     # clone or attach a remote git repository
 </code></pre>
-<p>Override the vault path with <code>WORK_VAULT=/path/to/vault</code>.</p>
+<p>Override the vault path with <code>DESK_VAULT=/path/to/vault</code>.</p>
 <h2 id="vault-layout"><a class="header" href="#vault-layout">Vault layout</a></h2>
 <p>Every task, plan, machine, and per-machine checkout lives in its own file so concurrent edits
 across machines merge cleanly with <code>git pull --rebase</code>:</p>
 <pre><code class="language-text">vault/
-├── work-vault.toml
+├── desk-vault.toml
 ├── machines/&lt;machine&gt;.json
 ├── rsync/&lt;name&gt;.json
 ├── rules/global/AGENTS.md
@@ -863,84 +863,84 @@ across machines merge cleanly with <code>git pull --rebase</code>:</p>
     └── tasks/&lt;n&gt;.md
 </code></pre>
 <h2 id="syncing"><a class="header" href="#syncing">Syncing</a></h2>
-<p>Every write command commits locally right away. Run <code>work sync</code> (or <code>work pull</code>) to sync with the
-git remote (or configured work server) and apply skills, agents, and rules locally:</p>
-<pre><code class="language-sh">work sync            # pull + push vault, mirror templates/skills, render agents &amp; rules
-work sync --pull     # pull and apply locally without pushing
-work sync --push     # commit and push local changes only
+<p>Every write command commits locally right away. Run <code>desk sync</code> (or <code>desk pull</code>) to sync with the
+git remote (or configured desk server) and apply skills, agents, and rules locally:</p>
+<pre><code class="language-sh">desk sync            # pull + push vault, mirror templates/skills, render agents &amp; rules
+desk sync --pull     # pull and apply locally without pushing
+desk sync --push     # commit and push local changes only
 </code></pre>
-<div style="break-before: page; page-break-before: always;"></div><h1 id="the-work-server"><a class="header" href="#the-work-server">The work server</a></h1>
-<p>A work server (such as work.bresilla.com) keeps what is not about one machine: every project and
-its remotes, each project's tasks and plans, and the templates projects are made from. work on each
+<div style="break-before: page; page-break-before: always;"></div><h1 id="the-desk-server"><a class="header" href="#the-desk-server">The desk server</a></h1>
+<p>A desk server (such as desk.bresilla.com) keeps what is not about one machine: every project and
+its remotes, each project's tasks and plans, and the templates projects are made from. desk on each
 machine talks to it with a token made on the server's settings page.</p>
-<pre><code class="language-sh">work server login https://work.bresilla.com --token work_…
-work server status
-work server sync          # register every project this machine knows
+<pre><code class="language-sh">desk server login https://desk.bresilla.com --token desk_…
+desk server status
+desk server sync          # register every project this machine knows
 </code></pre>
-<p>The token is kept in <code>$XDG_DATA_HOME/work/server.json</code>, readable by you only. <code>WORK_SERVER</code> and
-<code>WORK_TOKEN</code> override it. Requests go through <code>curl</code>, and say which machine they come from, so the
+<p>The token is kept in <code>$XDG_DATA_HOME/desk/server.json</code>, readable by you only. <code>DESK_SERVER</code> and
+<code>DESK_TOKEN</code> override it. Requests go through <code>curl</code>, and say which machine they come from, so the
 settings page shows where each token was last used. A token can be read-only, and can expire.</p>
-<pre><code class="language-sh">work search zebrafish     # projects, tasks, plans, and every file of docs, rules, agents, skills, templates
+<pre><code class="language-sh">desk search zebrafish     # projects, tasks, plans, and every file of docs, rules, agents, skills, templates
 </code></pre>
 <h2 id="projects-1"><a class="header" href="#projects-1">Projects</a></h2>
-<p>Once logged in, a project is registered on the server whenever work adds or changes one here:
-<code>work new</code>, <code>project add</code>, <code>clone</code>, <code>adopt</code>, <code>import</code>, <code>discover --register</code>, <code>set</code> and <code>tag</code>.
+<p>Once logged in, a project is registered on the server whenever desk adds or changes one here:
+<code>desk new</code>, <code>project add</code>, <code>clone</code>, <code>adopt</code>, <code>import</code>, <code>discover --register</code>, <code>set</code> and <code>tag</code>.
 The server reads the checkout's git remotes; a remote on the server's git host brings the
 project's version, commits, issues and builds onto its page.</p>
 <p>Each registration also says which machine has the project checked out and where, so the
 project's page lists every checkout. Removing a project here never removes it on the server:
 its tasks live there.</p>
-<pre><code class="language-sh">work new rust ~/code/thing --namespace termworks     # template, git, registry, server
-work new rust ~/code/thing --repo --owner termworks  # and its repository on git, as origin
+<pre><code class="language-sh">desk new rust ~/code/thing --namespace termworks     # template, git, registry, server
+desk new rust ~/code/thing --repo --owner termworks  # and its repository on git, as origin
 </code></pre>
 <p><code>--repo</code> needs a token from the git host, with write access, on the server's settings page.</p>
 <h2 id="docs"><a class="header" href="#docs">Docs</a></h2>
 <p>Each project has docs on the server: a README, notes, designs, pictures, edited in the browser
 (markdown with a live preview) or from here.</p>
-<pre><code class="language-sh">work doc                           # the current project's files
-work doc edit notes/design.md      # in $EDITOR; a new path makes a new file
-work doc add ./diagram.png
-work doc show notes/design.md
-work doc rm notes                  # a folder, and what is in it
+<pre><code class="language-sh">desk doc                           # the current project's files
+desk doc edit notes/design.md      # in $EDITOR; a new path makes a new file
+desk doc add ./diagram.png
+desk doc show notes/design.md
+desk doc rm notes                  # a folder, and what is in it
 </code></pre>
 <h2 id="tasks-and-plans"><a class="header" href="#tasks-and-plans">Tasks and plans</a></h2>
 <p>Every task and every plan belongs to one project, numbered within it. The project is the one the
-current directory is in (or <code>--project NAME</code>, or <code>WORK_PROJECT</code>).</p>
-<pre><code class="language-sh">work todo                          # open tasks, what is being done first
-work todo add fix the release +1 !high
-work todo start 3
-work todo done 3
-work todo edit 4 --due 2026-12-01 --notes "after the freeze"
-work todo --all                    # every project's
-work plan add first release --notes "what it takes"
-work plan show 1
-work plan close 1
+current directory is in (or <code>--project NAME</code>, or <code>DESK_PROJECT</code>).</p>
+<pre><code class="language-sh">desk todo                          # open tasks, what is being done first
+desk todo add fix the release +1 !high
+desk todo start 3
+desk todo done 3
+desk todo edit 4 --due 2026-12-01 --notes "after the freeze"
+desk todo --all                    # every project's
+desk plan add first release --notes "what it takes"
+desk plan show 1
+desk plan close 1
 </code></pre>
 <p>In a task's text, <code>+PLAN</code> puts it in a plan (its number, or a one-word title), and <code>!high</code> or
 <code>!low</code> sets its priority.</p>
-<p>A task can follow an issue on the git host: <code>work todo edit 4 --issue 12</code>. Marking it done closes
-the issue; reopening it opens the issue again. <code>work todo import</code> makes a task of every open issue
+<p>A task can follow an issue on the git host: <code>desk todo edit 4 --issue 12</code>. Marking it done closes
+the issue; reopening it opens the issue again. <code>desk todo import</code> makes a task of every open issue
 that no task follows yet.</p>
 <h2 id="templates-1"><a class="header" href="#templates-1">Templates</a></h2>
 <p>Templates are edited on the server, in its Templates tab: every file of every template, with new
 files, uploads, renames and the executable bit. <code>common/</code> is there too.</p>
-<pre><code class="language-sh">work template pull                 # mirror them here (also done every 10 minutes on use)
-work template push rust ./rust     # upload a template folder
-work template push --all           # every folder under config/templates
+<pre><code class="language-sh">desk template pull                 # mirror them here (also done every 10 minutes on use)
+desk template push rust ./rust     # upload a template folder
+desk template push --all           # every folder under config/templates
 </code></pre>
-<p>Pulled templates live in <code>$XDG_DATA_HOME/work/server/templates</code> and win over every other
+<p>Pulled templates live in <code>$XDG_DATA_HOME/desk/server/templates</code> and win over every other
 template root, since the server is where they are edited.</p>
-<p>Generated projects carry no work file of their own.</p>
+<p>Generated projects carry no desk file of their own.</p>
 <h2 id="skills-1"><a class="header" href="#skills-1">Skills</a></h2>
 <p>Agent skills (a folder with a <code>SKILL.md</code>, and whatever it points at) are kept on the server the
 same way, in its Skills tab, and edited there.</p>
-<pre><code class="language-sh">work skill pull                    # mirror them, and link each into every agent
-work skill list                    # what is here, and where it is linked
-work skill push --all ~/old/skills # upload every folder that has a SKILL.md
-work skill push NAME DIR
+<pre><code class="language-sh">desk skill pull                    # mirror them, and link each into every agent
+desk skill list                    # what is here, and where it is linked
+desk skill push --all ~/old/skills # upload every folder that has a SKILL.md
+desk skill push NAME DIR
 </code></pre>
-<p>Pulled skills live in <code>$XDG_DATA_HOME/work/server/skills</code> and are linked into
-<code>~/.claude/skills</code>, <code>~/.codex/skills</code> and <code>~/.agents/skills</code> (<code>WORK_SKILL_TARGETS</code>,
+<p>Pulled skills live in <code>$XDG_DATA_HOME/desk/server/skills</code> and are linked into
+<code>~/.claude/skills</code>, <code>~/.codex/skills</code> and <code>~/.agents/skills</code> (<code>DESK_SKILL_TARGETS</code>,
 colon-separated, replaces that list). A link another tool made is taken over; a real folder of
 the same name is left alone and reported. When a skill is deleted on the server, the next pull
 removes it and its links.</p>
@@ -962,34 +962,34 @@ You review changes. ...
 </code></pre>
 <p>Rules are <code>read</code>, <code>grep</code>, <code>glob</code>, <code>edit</code>, <code>write</code>, <code>bash</code>, <code>bash(PATTERN)</code>, <code>web.search</code>,
 <code>web.fetch</code> and <code>task</code>. Deny wins over ask, ask over allow.</p>
-<pre><code class="language-sh">work agent pull [--notes]          # write every agent for each coding tool installed here
-work agent list
-work agent new NAME ROLE...
-work agent edit NAME
+<pre><code class="language-sh">desk agent pull [--notes]          # write every agent for each coding tool installed here
+desk agent list
+desk agent new NAME ROLE...
+desk agent edit NAME
 </code></pre>
 <p><code>pull</code> writes each agent in the format of every coding tool that is installed on the machine.
 Where a tool cannot express a rule, the agent gets the stricter reading, never the looser one,
-and <code>--notes</code> says what was left out. A file work did not write is never touched; files of an
+and <code>--notes</code> says what was left out. A file desk did not write is never touched; files of an
 agent deleted on the server are removed.</p>
 <h2 id="rules-1"><a class="header" href="#rules-1">Rules</a></h2>
 <p>Rules are the standing instructions agents read: one set for everywhere, and one per project,
 edited in the server's Rules tab (and each project's).</p>
-<pre><code class="language-sh">work rules                         # the global rules
-work rules edit                    # in $EDITOR; `work rules edit PROJECT` for a project's
-work rules push global ~/.claude/CLAUDE.md   # make a file of yours the rules
-work rules pull                    # write them here (the hourly sync does it too)
+<pre><code class="language-sh">desk rules                         # the global rules
+desk rules edit                    # in $EDITOR; `desk rules edit PROJECT` for a project's
+desk rules push global ~/.claude/CLAUDE.md   # make a file of yours the rules
+desk rules pull                    # write them here (the hourly sync does it too)
 </code></pre>
 <p>The global rules go to each coding tool installed here, in the file that tool reads. A project's
 rules go into its checkout as <code>AGENTS.md</code>, and only when the project has rules written, or agents
 chosen in its settings; those agents are named in it, each with its role. Nothing else is ever
-written into a checkout. A file work did not write, with other words in it, is left alone: push
+written into a checkout. A file desk did not write, with other words in it, is left alone: push
 it first to make it the rules.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="tui"><a class="header" href="#tui">TUI</a></h1>
 <p>The TUI provides a terminal dashboard over the same command/storage logic used
 by the CLI.</p>
-<pre><code class="language-sh">work tui
-work tui --snapshot
-work tui --command "project list"
+<pre><code class="language-sh">desk tui
+desk tui --snapshot
+desk tui --command "project list"
 </code></pre>
 <p>Inside the TUI, <code>a</code> opens field-based add forms, <code>:</code> opens a command palette,
 and overlays support scrolling for long output.</p>
@@ -997,14 +997,14 @@ and overlays support scrolling for long output.</p>
 <div class="table-wrapper"><table><thead><tr><th></th><th></th></tr></thead><tbody>
 <tr><td><strong>Projects</strong></td><td>every project with the machine it lives on, its path and language</td></tr>
 <tr><td><strong>Machines</strong></td><td>every machine: addresses, how many projects are on it, and what it is — plus a <code>local</code> row for this one</td></tr>
-<tr><td><strong>Templates</strong></td><td>what <code>work template list</code> shows</td></tr>
+<tr><td><strong>Templates</strong></td><td>what <code>desk template list</code> shows</td></tr>
 <tr><td><strong>Sync</strong></td><td>the named sync targets</td></tr>
 </tbody></table>
 </div>
 <p>There is no separate "hosts" view: a machine <em>is</em> the host, and how many projects are on it is a
 column rather than a screen. This machine gets a <code>local</code> row even though it is not in the registry —
 a list that answers "where is everything" with everything except here is not answering.</p>
-<p>The OS column comes from whatever <code>work machine facts</code> last collected, so it is blank until that has
+<p>The OS column comes from whatever <code>desk machine facts</code> last collected, so it is blank until that has
 run once, and is never gathered while the dashboard is opening.</p>
 <h2 id="keys"><a class="header" href="#keys">Keys</a></h2>
 <pre><code>↑/↓ move · ←/→ tabs · 1-9 jump to a tab · enter details
@@ -1012,42 +1012,46 @@ s where · a add · d delete · / filter · : command · r reload · q quit
 </code></pre>
 <p><code>s</code> on a project shows how to reach it — the path if it is here, the ssh command if it is not. It
 prints rather than connects: the TUI owns the terminal, so it cannot hand it to ssh and give it
-back. Copy the line, or leave the TUI and run <code>work ssh NAME</code>.</p>
+back. Copy the line, or leave the TUI and run <code>desk ssh NAME</code>.</p>
 <p><code>enter</code> and <code>d</code> act on the project on <em>that host</em>: with the same name on two machines, the row you
 are on is the one that is opened or removed.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="configuration"><a class="header" href="#configuration">Configuration</a></h1>
-<p>work embeds a Lua 5.4 interpreter and reads two kinds of Lua: a <code>template.lua</code> beside each
-template, and one <code>init.lua</code> of your own.</p>
-<p>Both are lists of statements. You assign settings, you register behaviour by calling, and the file
-returns nothing — work reads the tables back once every chunk has run.</p>
+<p>desk embeds a Lua 5.4 interpreter and reads <code>$XDG_CONFIG_HOME/desk/init.lua</code> alongside runtimepath plugins and template manifests (<code>template.lua</code>).</p>
+<p>Every config file is a list of statements: assign settings onto <code>desk</code>, register resources and behaviour by calling functions, and return nothing. Unassigned keys are left alone so environment variables and CLI flags stay in control (<strong>CLI flags &gt; env vars &gt; <code>init.lua</code> &gt; defaults</strong>).</p>
+<p>Run <code>desk config init</code> to scaffold a starter <code>init.lua</code>, or <code>desk config check</code> to validate your config and see what loaded. Pass <code>--no-config</code> (or <code>DESK_NO_CONFIG=1</code>) to skip Lua config completely, or <code>--no-plugins</code> (<code>DESK_NO_PLUGINS=1</code>) to skip plugins.</p>
 <h2 id="where-the-files-are"><a class="header" href="#where-the-files-are">Where the files are</a></h2>
 <div class="table-wrapper"><table><thead><tr><th>path</th><th>what it is</th></tr></thead><tbody>
+<tr><td><code>$XDG_CONFIG_HOME/desk/init.lua</code></td><td>your config: settings, colors, TUI keys, decor, registrars, hooks</td></tr>
+<tr><td><code>$XDG_CONFIG_HOME/desk/plugin/*.lua</code></td><td>auto-sourced plugins (alphabetical, text-only)</td></tr>
+<tr><td><code>$XDG_CONFIG_HOME/desk/lua/*.lua</code></td><td>Lua modules loaded via <code>require("...")</code></td></tr>
+<tr><td><code>$XDG_CONFIG_HOME/desk/pack/*/start/*/</code></td><td>neovim-style package plugins (<code>plugin/</code> + <code>lua/</code>)</td></tr>
+<tr><td><code>$XDG_CONFIG_HOME/desk/after/plugin/*.lua</code></td><td>overrides sourced last, after <code>init.lua</code></td></tr>
+<tr><td><code>$XDG_CONFIG_HOME/desk/templates/</code></td><td>your own template tree</td></tr>
 <tr><td><code>&lt;templates&gt;/&lt;name&gt;/template.lua</code></td><td>a template describing itself</td></tr>
-<tr><td><code>$XDG_CONFIG_HOME/work/templates/</code></td><td>your own template tree</td></tr>
-<tr><td><code>$XDG_CONFIG_HOME/work/init.lua</code></td><td>your config: settings, overrides, placeholders, hooks</td></tr>
 </tbody></table>
 </div>
+<p>Runtimepath roots are searched least-specific first: <code>&lt;binary&gt;/../share/desk</code>, <code>$XDG_DATA_HOME/desk</code>, and <code>$XDG_CONFIG_HOME/desk</code>. A syntax or runtime error in <code>init.lua</code> is fatal and names file and line; an error inside a plugin or hook is reported to stderr and the rest continue.</p>
 <p>Templates are <strong>not</strong> carried inside the binary — a fresh install has none until a tree is
-reachable. A work checkout keeps everything that belongs in the config directory under <code>config/</code>,
-and <code>make configs</code> installs it — <code>config/*</code> becomes <code>~/.config/work/*</code>:</p>
-<pre><code class="language-sh">make configs                   # config/ -&gt; $XDG_CONFIG_HOME/work
-make configs --dest=/opt/work
+reachable. A desk checkout keeps everything that belongs in the config directory under <code>config/</code>,
+and <code>make configs</code> installs it — <code>config/*</code> becomes <code>~/.config/desk/*</code>:</p>
+<pre><code class="language-sh">make configs                   # config/ -&gt; $XDG_CONFIG_HOME/desk
+make configs --dest=/opt/desk
 </code></pre>
 <p>It mirrors each bundled template individually, so a template of your own sitting in that directory
 is left alone rather than deleted.</p>
 <h2 id="template-roots"><a class="header" href="#template-roots">Template roots</a></h2>
 <p>Every one of these is searched, <strong>least specific first</strong>, and a later root overrides an earlier one
 by name:</p>
-<pre><code>&lt;binary&gt;/../share/work/templates
+<pre><code>&lt;binary&gt;/../share/desk/templates
 &lt;binary&gt;/templates
 ./templates
 &lt;data dir&gt;/templates
-$XDG_CONFIG_HOME/work/templates      ← yours, wins
+$XDG_CONFIG_HOME/desk/templates      ← yours, wins
 </code></pre>
-<p><code>$WORK_TEMPLATE_DIR</code> is the exception: set it and <em>only</em> that tree is used, which is what a
+<p><code>$DESK_TEMPLATE_DIR</code> is the exception: set it and <em>only</em> that tree is used, which is what a
 reproducible build and a test both want.</p>
 <p>So your own tree looks like the bundled one:</p>
-<pre><code>~/.config/work/templates/
+<pre><code>~/.config/desk/templates/
   common/flake.nix       layered over the bundled common/
   go/template.lua        replaces the bundled "go" outright
   mine/
@@ -1059,13 +1063,13 @@ reproducible build and a test both want.</p>
 overwriting the last. Roots add one more dimension to that same stack: <strong>every</strong> root's <code>common/</code>
 applies, in search order.</p>
 <p>That means overriding one shared file is dropping one file. Put a <code>flake.nix</code> in
-<code>~/.config/work/templates/common/</code> and it beats the bundled one, while <code>.gitignore</code>, <code>LICENSE</code>
+<code>~/.config/desk/templates/common/</code> and it beats the bundled one, while <code>.gitignore</code>, <code>LICENSE</code>
 and <code>README.md</code> still come from the bundled tree.</p>
 <p>A <code>common/</code> is shared extras, not a requirement — a template that only has its own files works.</p>
 <h2 id="declaring-a-template"><a class="header" href="#declaring-a-template">Declaring a template</a></h2>
-<pre><code class="language-lua">local work = require("work")
+<pre><code class="language-lua">local desk = require("desk")
 
-work.template("go", {
+desk.template("go", {
   description = "Go CLI app with .make.lua, flake.nix, tests, and release hooks",
   language = "go",
   framework = "cli",
@@ -1078,7 +1082,7 @@ work.template("go", {
 <p>Adding a template is dropping a directory in. Nothing is recompiled.</p>
 <h3 id="flavours"><a class="header" href="#flavours">Flavours</a></h3>
 <p>A flavour is a named variant: its own packages, and its own note about the environment it sets up.</p>
-<pre><code class="language-lua">work.template("python", {
+<pre><code class="language-lua">desk.template("python", {
   default_flavour = "nix",
   flavours = {
     { name = "nix", nix_packages = [[…]], environment = "…from Nix directly." },
@@ -1089,47 +1093,125 @@ work.template("go", {
 <p>An array rather than a map, because the order is the order a listing shows and a manifest puts its
 default first.</p>
 <h2 id="your-own-config"><a class="header" href="#your-own-config">Your own config</a></h2>
-<p><code>init.lua</code> is loaded <strong>after</strong> every manifest, which is what makes overriding work: registering a
-name that already exists replaces it rather than adding a second.</p>
-<pre><code class="language-lua">local work = require("work")
+<pre><code class="language-lua">local desk = require("desk")
+
+-- Core settings (env vars and CLI flags still override when set)
+desk.code_root = "~/code"
+desk.vault = "~/.local/share/desk/vault"
+desk.editor = "hx"
+desk.namespace = "termworks"
+desk.default_flavour = "uv"
+
+desk.server.url = "https://desk.bresilla.com"
+desk.server.token = desk.sys.env("DESK_TOKEN")
+desk.skills.targets = { "~/.claude/skills", "~/.codex/skills", "~/.agents/skills" }
+desk.agents.tools = { "claude", "opencode", "gemini", "codex", "muse" }
+desk.ssh.username = "bresilla"
+desk.ssh.key = "~/.ssh/id_ed25519"
+desk.ssh.timeout_ms = 2000
+
+-- CLI &amp; TUI colors (256-color index, #rrggbb, or ANSI color name)
+desk.ui.colors.accent = "#a78bfa"
+desk.tui.colors.primary = "#a78bfa"
+desk.tui.colors.selected_bg = 237
+desk.tui.icons.projects = "◆"
+desk.tui.start_tab = "projects"
+desk.tui.tabs = { "projects", "tasks", "machines", "skills", "agents", "templates", "rsync" }
+
+-- Delegate TUI chrome to pixy (gracefully falls back to built-in UI if unavailable)
+desk.tui.decor = {
+  exec = "pixy serve --stdio",
+  header = "desk.header",
+  footer = "desk.footer",
+  dialog = "desk.dialog",
+  empty = "desk.empty",
+  refresh_ms = 250,
+}
+
+-- Custom TUI keybindings (global or per-tab: string command, function handler, or false to disable)
+desk.tui.keys["ctrl+s"] = "sync"
+desk.tui.keys.tasks["ctrl+r"] = function(ctx)
+  return { cmd = "todo list --project " .. ctx.selected_name, quiet = false }
+end
+desk.tui.keys["d"] = false
+
+-- Declarative registrars (keyed by name, overlaid onto TOML stores without mutating them)
+desk.machine("lab", {
+  username = "bresilla",
+  hosts = { "10.0.0.5:22:lan", { ip = "100.64.0.5", port = "22", iface = "netbird" } },
+  tags = { "gpu" },
+})
+
+desk.project("desk", {
+  path = "~/data/code/tools/desk",
+  namespace = "termworks",
+  language = "nim",
+})
+
+desk.rsync("desk-lab", {
+  project = "desk",
+  machine = "lab",
+  remote = "/srv/desk",
+  exclude = { ".git", "nimcache" },
+})
+
+-- Lifecycle hooks (repeatable, run in registration order under pcall)
+desk.on.sync(function(ctx) desk.info("synced " .. ctx.host) end)
+desk.on.project_add(function(ctx) desk.info("added " .. ctx.name) end)
+desk.on.task(function(ctx) desk.info(ctx.action .. " #" .. ctx.number) end)
+</code></pre>
+<h3 id="host-helpers"><a class="header" href="#host-helpers">Host helpers</a></h3>
+<p><code>desk.sys</code> and <code>desk.fs</code> provide read-only machine queries (safe for dynamic theming, e.g. reading <code>~/.cache/lule/colors.json</code>):</p>
+<ul>
+<li><code>desk.sys.has(cmd)</code> — true when <code>cmd</code> is on <code>$PATH</code></li>
+<li><code>desk.sys.env(name)</code> — environment variable value or <code>nil</code></li>
+<li><code>desk.sys.expand(path)</code> — expand leading <code>~</code></li>
+<li><code>desk.sys.exists(path)</code> / <code>desk.fs.exists(path)</code></li>
+<li><code>desk.sys.read(path)</code> / <code>desk.fs.read(path)</code> — file text or <code>nil</code></li>
+<li><code>desk.sys.ls(dir)</code> / <code>desk.fs.ls(dir)</code> — sorted entry names</li>
+<li><code>desk.warn(msg)</code> / <code>desk.info(msg)</code></li>
+</ul>
+<h3 id="template-overrides"><a class="header" href="#template-overrides">Template overrides</a></h3>
+<p><code>init.lua</code> overrides bundled template manifests: registering a name that already exists replaces it rather than adding a second.</p>
+<pre><code class="language-lua">local desk = require("desk")
 
 -- replace a bundled template outright
-work.template("go", { description = "my go template", language = "go" })
+desk.template("go", { description = "my go template", language = "go" })
 
 -- add one whose files live outside every root: an absolute dir is taken as written
-work.template("paper", { description = "a LaTeX paper", dir = "/home/me/templates/paper" })
+desk.template("paper", { description = "a LaTeX paper", dir = "/home/me/templates/paper" })
 </code></pre>
 <p>Overriding a name from <code>init.lua</code> without naming a <code>dir</code> keeps the files it did not mention: the
 directory is looked up across the roots, most specific first. So this replaces the description and
 still builds the bundled go template:</p>
-<pre><code class="language-lua">work.template("go", { description = "my wording", language = "go" })
+<pre><code class="language-lua">desk.template("go", { description = "my wording", language = "go" })
 </code></pre>
 <h3 id="placeholders"><a class="header" href="#placeholders">Placeholders</a></h3>
 <p>Keyed by the token they replace. A value is a string, or a function of the apply context.</p>
-<pre><code class="language-lua">work.placeholders["{{author}}"] = "bresilla"
-work.placeholders["{{year}}"]   = function(ctx) return os.date("%Y") end
+<pre><code class="language-lua">desk.placeholders["{{author}}"] = "bresilla"
+desk.placeholders["{{year}}"]   = function(ctx) return os.date("%Y") end
 </code></pre>
 <p>Your tokens are applied before the built-in ones, so <code>{{name}}</code> can be redefined.</p>
 <p>The context carries <code>template</code>, <code>flavour</code>, <code>name</code> and <code>path</code>.</p>
 <h3 id="apply-handlers"><a class="header" href="#apply-handlers">Apply handlers</a></h3>
 <p>Registered rather than assigned into one hook field, so a config is as many small named functions
 as it wants.</p>
-<pre><code class="language-lua">work.on.apply(function(ctx) print("made " .. ctx.name) end)
-work.on.apply(function(ctx) os.execute("git -C " .. ctx.path .. " init -q") end)
+<pre><code class="language-lua">desk.on.apply(function(ctx) print("made " .. ctx.name) end)
+desk.on.apply(function(ctx) os.execute("git -C " .. ctx.path .. " init -q") end)
 </code></pre>
 <p>They run in registration order. <strong>One that raises is reported and the rest still run</strong> — a mistake
 in the third handler is not a reason to skip the fourth, which has nothing to do with it.</p>
 <h2 id="when-something-is-wrong"><a class="header" href="#when-something-is-wrong">When something is wrong</a></h2>
 <p>A config that cannot be read is fatal, and reported the way Lua wrote it:</p>
-<pre><code>work config: /home/me/.config/work/init.lua:6: syntax error near 'is'
+<pre><code>desk config: /home/me/.config/desk/init.lua:6: syntax error near 'is'
 </code></pre>
-<p>A template silently missing from the listing would read as "work lost my template" rather than
-"line 6 has a typo", so work stops instead.</p>
-<h2 id="work-doctor"><a class="header" href="#work-doctor"><code>work doctor</code></a></h2>
-<pre><code class="language-sh">work doctor              # the local setup
-work doctor --machines   # and whether every registered machine answers
+<p>A template silently missing from the listing would read as "desk lost my template" rather than
+"line 6 has a typo", so desk stops instead.</p>
+<h2 id="desk-doctor"><a class="header" href="#desk-doctor"><code>desk doctor</code></a></h2>
+<pre><code class="language-sh">desk doctor              # the local setup
+desk doctor --machines   # and whether every registered machine answers
 </code></pre>
-<p>One command for "why is this not working". It checks the tools work shells out to (nix, oslo, git,
+<p>One command for "why is this not working". It checks the tools desk shells out to (nix, oslo, git,
 rsync, ssh, git-flow, git-rel), the git identity a new project needs to make its first commit, that
 each store file parses rather than merely exists, that a template root is reachable and its
 templates have their files, and whether the env hook is loaded in this shell.</p>
@@ -1138,13 +1220,13 @@ problem, not a solution to the first:</p>
 <pre><code> ! git identity      no user.name or user.email
      → git config --global user.email you@example.com
  ! env hook          not loaded in this shell
-     → add to your rc: eval "$(work env hook bash)"
+     → add to your rc: eval "$(desk env hook bash)"
 </code></pre>
 <p>It exits non-zero only on a real failure; warnings are things to look at, not things that stopped
 working.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="data-and-backup"><a class="header" href="#data-and-backup">Data and backup</a></h1>
-<p>Data is stored under <code>$XDG_DATA_HOME/work</code> or
-<code>~/.local/share/work</code>.</p>
+<p>Data is stored under <code>$XDG_DATA_HOME/desk</code> or
+<code>~/.local/share/desk</code>.</p>
 <p>Files:</p>
 <ul>
 <li><code>projects.toml</code></li>
@@ -1152,16 +1234,16 @@ working.</p>
 <li><code>templates.toml</code></li>
 </ul>
 <p>Backup and restore:</p>
-<pre><code class="language-sh">work data backup create --path ./work-backup
-work data backup restore ./work-backup --force
-work data export --format json
-work data import ./work-backup --merge
+<pre><code class="language-sh">desk data backup create --path ./desk-backup
+desk data backup restore ./desk-backup --force
+desk data export --format json
+desk data import ./desk-backup --merge
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="shell-completions"><a class="header" href="#shell-completions">Shell completions</a></h1>
 <p>Generate completion scripts:</p>
-<pre><code class="language-sh">work completions bash
-work completions zsh
-work completions fish
+<pre><code class="language-sh">desk completions bash
+desk completions zsh
+desk completions fish
 </code></pre>
 
                     </main>

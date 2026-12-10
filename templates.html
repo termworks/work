@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Templates - work</title>
+        <title>Templates - desk</title>
 
 
         <!-- Custom HTML head -->
@@ -120,7 +120,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">work</h1>
+                    <h1 class="menu-title">desk</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -155,38 +155,38 @@
                         <h1 id="templates"><a class="header" href="#templates">Templates</a></h1>
 <p>Templates are copied safely with conflict detection, optional dry-runs, and
 explicit symlink handling.</p>
-<pre><code class="language-sh">work template add base --description "Base app" --path ./template
-work template apply base /tmp/new-app --name new_app --dry-run
-work template apply base /tmp/new-app --name new_app --skip-existing
+<pre><code class="language-sh">desk template add base --description "Base app" --path ./template
+desk template apply base /tmp/new-app --name new_app --dry-run
+desk template apply base /tmp/new-app --name new_app --skip-existing
 </code></pre>
 <p><code>--name</code> is optional only when the target path does not exist. In that case,
-work creates the directory and uses its final path component as the project
+desk creates the directory and uses its final path component as the project
 name:</p>
-<pre><code class="language-sh">work template apply base /tmp/new-app
+<pre><code class="language-sh">desk template apply base /tmp/new-app
 # creates /tmp/new-app and uses new-app as the project name
 </code></pre>
 <p>If the target exists, its path is treated only as the destination and an
 explicit name is required. This means <code>.</code> always requires <code>--name</code>:</p>
-<pre><code class="language-sh">work template apply base . --name new_app
+<pre><code class="language-sh">desk template apply base . --name new_app
 </code></pre>
 <p>Bundled starter templates are available for Go, Zig, Nim, Rust, C++, and
 Python:</p>
-<pre><code class="language-sh">work init
-work template builtins list
-work template apply go /tmp/my-go-tool --name my_go_tool
-work template apply zig /tmp/my-zig-tool --name my_zig_tool
-work template apply nim /tmp/my-nim-tool --name my_nim_tool
-work template apply rust /tmp/my-rust-lib --name my_rust_lib
-work template apply cpp /tmp/my-cpp-lib --name my_cpp_lib
-work template apply python /tmp/my-python-tool --name my_python_tool
+<pre><code class="language-sh">desk init
+desk template builtins list
+desk template apply go /tmp/my-go-tool --name my_go_tool
+desk template apply zig /tmp/my-zig-tool --name my_zig_tool
+desk template apply nim /tmp/my-nim-tool --name my_nim_tool
+desk template apply rust /tmp/my-rust-lib --name my_rust_lib
+desk template apply cpp /tmp/my-cpp-lib --name my_cpp_lib
+desk template apply python /tmp/my-python-tool --name my_python_tool
 </code></pre>
 <p>Python defaults to the <code>nix</code> flavour: Python, the build backend, pytest, and
 Ruff are composed with <code>python.withPackages</code> in <code>flake.nix</code>, and no virtual
 environment is created. Optional environment-manager flavours keep the manager
 itself available through Nix:</p>
-<pre><code class="language-sh">work template apply python /tmp/my-uv-tool --name my_uv_tool --flavour uv
-work template apply python /tmp/my-pixi-tool --name my_pixi_tool --flavour pixi
-work template apply python /tmp/my-mamba-tool --name my_mamba_tool --flavour micromamba
+<pre><code class="language-sh">desk template apply python /tmp/my-uv-tool --name my_uv_tool --flavour uv
+desk template apply python /tmp/my-pixi-tool --name my_pixi_tool --flavour pixi
+desk template apply python /tmp/my-mamba-tool --name my_mamba_tool --flavour micromamba
 </code></pre>
 <p><code>--flavor</code> is accepted as an alias for <code>--flavour</code>. The generated <code>.make.lua</code>
 provides <code>make setup</code>; the <code>uv</code>, <code>pixi</code>, and <code>micromamba</code> flavours create their
@@ -222,8 +222,8 @@ contents are installed into <code>~/.config/&lt;project&gt;/</code> — <code>co
 <p>The <code>config/</code> it installs is the one at the top of the checkout — asked of git, not assumed from
 the working directory — so it works from any directory in the tree. Each entry is mirrored on its
 own, so files you added to the destination yourself are left alone.</p>
-<p>work installs its own templates the same way: they live in <code>config/templates/</code> in the checkout, and
-<code>make configs</code> puts them in <code>~/.config/work/templates/</code>.</p>
+<p>desk installs its own templates the same way: they live in <code>config/templates/</code> in the checkout, and
+<code>make configs</code> puts them in <code>~/.config/desk/templates/</code>.</p>
 <h3 id="releasing"><a class="header" href="#releasing">Releasing</a></h3>
 <p>Every template ships the same <code>.github/workflows/release.yml</code>, and it is the same one in every
 language — only the build command and what goes in the tarball differ.</p>
@@ -246,7 +246,7 @@ conda package, so there is no arm64 toolchain for the flake to unpack.</p>
 <p><code>workflow_dispatch</code> takes an existing tag, for rebuilding an asset that failed without cutting
 another release.</p>
 <h3 id="a-generated-project-is-a-repository"><a class="header" href="#a-generated-project-is-a-repository">A generated project is a repository</a></h3>
-<p><code>work template apply</code> finishes by running <code>git init</code>, staging what it wrote, and <code>git flow init -d --preset=classic</code>, so a new project starts on <code>develop</code> with <code>main</code> beside it, the <code>feature/</code>,
+<p><code>desk template apply</code> finishes by running <code>git init</code>, staging what it wrote, and <code>git flow init -d --preset=classic</code>, so a new project starts on <code>develop</code> with <code>main</code> beside it, the <code>feature/</code>,
 <code>release/</code> and <code>hotfix/</code> prefixes configured, and one commit holding the generated files. The
 recipes assume this: <code>make release</code> runs <code>git-rel</code>, which refuses to run anywhere but <code>develop</code>.</p>
 <p>Staging is not a nicety. A flake only sees files git knows about, so a repository where nothing is
@@ -261,7 +261,7 @@ never what was wanted</li>
 still created, and the line names which of the two it was</li>
 </ul>
 <h3 id="where-the-version-lives"><a class="header" href="#where-the-version-lives">Where the version lives</a></h3>
-<p>There is no version file of work's own. Each generated project keeps its version where its own
+<p>There is no version file of desk's own. Each generated project keeps its version where its own
 language already keeps it, which is also where <a href="https://github.com/bresilla"><code>veri</code></a> — the bumper
 behind <code>make release</code> — looks for it:</p>
 <div class="table-wrapper"><table><thead><tr><th>template</th><th>version read from</th></tr></thead><tbody>
@@ -335,7 +335,7 @@ own source, build, test, and workflow files. Python adds a shared Python base
 plus one selected environment flavour overlay.</p>
 <p>A generated project is driven by <code>.make.lua</code> and <code>.env.lua</code> rather than a
 Makefile and an <code>.envrc</code>, so the same <code>make build</code> / <code>make test</code> / <code>make verify</code>
-recipes work in every language work generates.</p>
+recipes work in every language desk generates.</p>
 
                     </main>
 

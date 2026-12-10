@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>TUI - work</title>
+        <title>TUI - desk</title>
 
 
         <!-- Custom HTML head -->
@@ -120,7 +120,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">work</h1>
+                    <h1 class="menu-title">desk</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -155,9 +155,9 @@
                         <h1 id="tui"><a class="header" href="#tui">TUI</a></h1>
 <p>The TUI provides a terminal dashboard over the same command/storage logic used
 by the CLI.</p>
-<pre><code class="language-sh">work tui
-work tui --snapshot
-work tui --command "project list"
+<pre><code class="language-sh">desk tui
+desk tui --snapshot
+desk tui --command "project list"
 </code></pre>
 <p>Inside the TUI, <code>a</code> opens field-based add forms, <code>:</code> opens a command palette,
 and overlays support scrolling for long output.</p>
@@ -165,14 +165,14 @@ and overlays support scrolling for long output.</p>
 <div class="table-wrapper"><table><thead><tr><th></th><th></th></tr></thead><tbody>
 <tr><td><strong>Projects</strong></td><td>every project with the machine it lives on, its path and language</td></tr>
 <tr><td><strong>Machines</strong></td><td>every machine: addresses, how many projects are on it, and what it is — plus a <code>local</code> row for this one</td></tr>
-<tr><td><strong>Templates</strong></td><td>what <code>work template list</code> shows</td></tr>
+<tr><td><strong>Templates</strong></td><td>what <code>desk template list</code> shows</td></tr>
 <tr><td><strong>Sync</strong></td><td>the named sync targets</td></tr>
 </tbody></table>
 </div>
 <p>There is no separate "hosts" view: a machine <em>is</em> the host, and how many projects are on it is a
 column rather than a screen. This machine gets a <code>local</code> row even though it is not in the registry —
 a list that answers "where is everything" with everything except here is not answering.</p>
-<p>The OS column comes from whatever <code>work machine facts</code> last collected, so it is blank until that has
+<p>The OS column comes from whatever <code>desk machine facts</code> last collected, so it is blank until that has
 run once, and is never gathered while the dashboard is opening.</p>
 <h2 id="keys"><a class="header" href="#keys">Keys</a></h2>
 <pre><code>↑/↓ move · ←/→ tabs · 1-9 jump to a tab · enter details
@@ -180,7 +180,7 @@ s where · a add · d delete · / filter · : command · r reload · q quit
 </code></pre>
 <p><code>s</code> on a project shows how to reach it — the path if it is here, the ssh command if it is not. It
 prints rather than connects: the TUI owns the terminal, so it cannot hand it to ssh and give it
-back. Copy the line, or leave the TUI and run <code>work ssh NAME</code>.</p>
+back. Copy the line, or leave the TUI and run <code>desk ssh NAME</code>.</p>
 <p><code>enter</code> and <code>d</code> act on the project on <em>that host</em>: with the same name on two machines, the row you
 are on is the one that is opened or removed.</p>
 

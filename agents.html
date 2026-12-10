@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Agents, skills, and rules - work</title>
+        <title>Agents, skills, and rules - desk</title>
 
 
         <!-- Custom HTML head -->
@@ -120,7 +120,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">work</h1>
+                    <h1 class="menu-title">desk</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -153,34 +153,34 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="agents-skills-and-rules"><a class="header" href="#agents-skills-and-rules">Agents, skills, and rules</a></h1>
-<p><code>work</code> manages one canonical set of coding-agent configuration and applies it across every
+<p><code>desk</code> manages one canonical set of coding-agent configuration and applies it across every
 installed tool on your machine: Claude Code, Codex, OpenCode, Gemini CLI / Antigravity, and Muse.</p>
 <h2 id="skills"><a class="header" href="#skills">Skills</a></h2>
 <p>A skill is a folder containing a <code>SKILL.md</code> (plus optional <code>references/</code>, <code>scripts/</code>, <code>assets/</code>).</p>
-<pre><code class="language-sh">work skill install https://github.com/owner/repo   # inspects skills/, opens interactive tree picker
-work skill install https://github.com/owner/repo --all
-work skill update [NAME]                           # refresh git-installed skills from upstream
-work skill pull                                    # mirror skills locally and symlink into agents
-work skill list                                    # show symlink status per agent folder
+<pre><code class="language-sh">desk skill install https://github.com/owner/repo   # inspects skills/, opens interactive tree picker
+desk skill install https://github.com/owner/repo --all
+desk skill update [NAME]                           # refresh git-installed skills from upstream
+desk skill pull                                    # mirror skills locally and symlink into agents
+desk skill list                                    # show symlink status per agent folder
 </code></pre>
-<p>Pulled skills live in <code>~/.local/share/work/server/skills/</code> and are symlinked into
-<code>~/.claude/skills</code>, <code>~/.codex/skills</code>, and <code>~/.agents/skills</code> (override with <code>WORK_SKILL_TARGETS</code>).</p>
+<p>Pulled skills live in <code>~/.local/share/desk/server/skills/</code> and are symlinked into
+<code>~/.claude/skills</code>, <code>~/.codex/skills</code>, and <code>~/.agents/skills</code> (override with <code>DESK_SKILL_TARGETS</code>).</p>
 <h2 id="agent-profiles"><a class="header" href="#agent-profiles">Agent profiles</a></h2>
 <p>An agent profile is an <code>AGENT.md</code> with YAML frontmatter (<code>name</code>, <code>description</code>, <code>model</code>, <code>skills</code>,
 <code>tools.allow</code>, <code>tools.ask</code>, <code>tools.deny</code>, <code>default</code>) and a Markdown prompt body.</p>
-<pre><code class="language-sh">work agent new reviewer "Reviews diffs for bugs"
-work agent edit reviewer
-work agent pull --notes
+<pre><code class="language-sh">desk agent new reviewer "Reviews diffs for bugs"
+desk agent edit reviewer
+desk agent pull --notes
 </code></pre>
-<p><code>work agent pull</code> renders each profile into every installed tool's native format. Where a tool
+<p><code>desk agent pull</code> renders each profile into every installed tool's native format. Where a tool
 cannot express a rule, the stricter reading wins and is reported with <code>--notes</code>.</p>
 <h2 id="rules"><a class="header" href="#rules">Rules</a></h2>
 <p>Standing instructions live in <code>AGENTS.md</code>:</p>
 <ul>
-<li><strong>Global rules</strong> (<code>work rules edit</code>) are written into each installed tool's home directory
+<li><strong>Global rules</strong> (<code>desk rules edit</code>) are written into each installed tool's home directory
 (<code>~/.claude/CLAUDE.md</code>, <code>~/.gemini/GEMINI.md</code>, <code>~/.codex/AGENTS.md</code>, etc.).</li>
-<li><strong>Project rules</strong> (<code>work rules edit --project NAME</code>) are written into that project's <code>AGENTS.md</code>
-— the only file <code>work</code> ever writes inside a project checkout.</li>
+<li><strong>Project rules</strong> (<code>desk rules edit --project NAME</code>) are written into that project's <code>AGENTS.md</code>
+— the only file <code>desk</code> ever writes inside a project checkout.</li>
 </ul>
 
                     </main>

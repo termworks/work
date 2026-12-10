@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Data and backup - work</title>
+        <title>Data and backup - desk</title>
 
 
         <!-- Custom HTML head -->
@@ -120,7 +120,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">work</h1>
+                    <h1 class="menu-title">desk</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -153,8 +153,8 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="data-and-backup"><a class="header" href="#data-and-backup">Data and backup</a></h1>
-<p>Data is stored under <code>$XDG_DATA_HOME/work</code> or
-<code>~/.local/share/work</code>.</p>
+<p>Data is stored under <code>$XDG_DATA_HOME/desk</code> or
+<code>~/.local/share/desk</code>.</p>
 <p>Files:</p>
 <ul>
 <li><code>projects.toml</code></li>
@@ -162,10 +162,10 @@
 <li><code>templates.toml</code></li>
 </ul>
 <p>Backup and restore:</p>
-<pre><code class="language-sh">work data backup create --path ./work-backup
-work data backup restore ./work-backup --force
-work data export --format json
-work data import ./work-backup --merge
+<pre><code class="language-sh">desk data backup create --path ./desk-backup
+desk data backup restore ./desk-backup --force
+desk data export --format json
+desk data import ./desk-backup --merge
 </code></pre>
 
                     </main>

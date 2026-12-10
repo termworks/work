@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Machines - work</title>
+        <title>Machines - desk</title>
 
 
         <!-- Custom HTML head -->
@@ -120,7 +120,7 @@
                         </button>
                     </div>
 
-                    <h1 class="menu-title">work</h1>
+                    <h1 class="menu-title">desk</h1>
 
                     <div class="right-buttons">
                         <a href="print.html" title="Print this book" aria-label="Print this book">
@@ -157,12 +157,12 @@
 integration: <code>connect</code>, <code>check --ssh</code>, and <code>sync</code> all reuse one <strong>ControlMaster
 socket</strong> per machine+interface, so the first connection stays open for ~60s and
 every later operation piggybacks on it (no repeated handshakes).</p>
-<pre><code class="language-sh">work machine add lab 127.0.0.1:22:local --username "$USER"
-work machine add bastion 10.0.0.5:22:local --username ops \
+<pre><code class="language-sh">desk machine add lab 127.0.0.1:22:local --username "$USER"
+desk machine add bastion 10.0.0.5:22:local --username ops \
   --proxy-jump gate.example.com --forward-agent
-work machine ssh-config lab
-work machine connect lab --dry-run
-work machine check lab --ssh --timeout 2000
+desk machine ssh-config lab
+desk machine connect lab --dry-run
+desk machine check lab --ssh --timeout 2000
 </code></pre>
 <h2 id="per-machine-ssh-options"><a class="header" href="#per-machine-ssh-options">Per-machine SSH options</a></h2>
 <ul>
@@ -173,19 +173,19 @@ work machine check lab --ssh --timeout 2000
 <p>These are stored on the machine and applied by <code>connect</code>, <code>check --ssh</code>, the
 generated <code>ssh-config</code>, and by <code>sync</code> (via rsync's <code>--rsh</code>).</p>
 <h2 id="commands"><a class="header" href="#commands">Commands</a></h2>
-<pre><code class="language-sh">work machine add NAME IP[:PORT][:IFACE]... [-u USER] [-k KEY] [-J PROXY] [-A]
-work machine set NAME [-u USER] [-k KEY] [-J PROXY] [-A|--no-forward-agent]
-work machine list [--raw] [--json]
-work machine info NAME
-work machine ssh-config [NAME]          # IdentitiesOnly, StrictHostKeyChecking
+<pre><code class="language-sh">desk machine add NAME IP[:PORT][:IFACE]... [-u USER] [-k KEY] [-J PROXY] [-A]
+desk machine set NAME [-u USER] [-k KEY] [-J PROXY] [-A|--no-forward-agent]
+desk machine list [--raw] [--json]
+desk machine info NAME
+desk machine ssh-config [NAME]          # IdentitiesOnly, StrictHostKeyChecking
                                        # accept-new, ControlMaster, ProxyJump…
-work machine check NAME [--ssh] [--timeout MS]   # TCP by default; --ssh = auth test
-work machine check --all [--ssh]
-work machine connect NAME [--interface IFACE] [--command CMD] [--dry-run]
-work machine host add/remove NAME IP[:PORT][:IFACE]
-work machine rename OLD NEW
-work machine pick
-work machine remove NAME
+desk machine check NAME [--ssh] [--timeout MS]   # TCP by default; --ssh = auth test
+desk machine check --all [--ssh]
+desk machine connect NAME [--interface IFACE] [--command CMD] [--dry-run]
+desk machine host add/remove NAME IP[:PORT][:IFACE]
+desk machine rename OLD NEW
+desk machine pick
+desk machine remove NAME
 </code></pre>
 <p>The interface name (the third <code>IP:PORT:IFACE</code> field) must be <code>local</code> or a real
 network interface on this machine — it labels the route, not the remote side.</p>
@@ -199,17 +199,17 @@ but my key is rejected" is the failure you care about.</li>
 <h2 id="tags-and-addressing-a-group"><a class="header" href="#tags-and-addressing-a-group">Tags, and addressing a group</a></h2>
 <p>A machine can carry tags, and a tag is how a command names a group without listing it — a list goes
 stale the moment the fleet changes.</p>
-<pre><code class="language-sh">work machine add gpu-1 10.0.0.5 --tag gpu --tag lab
-work machine tag gpu-1 cuda
-work machine untag gpu-1 lab
-work machine list                       # the Tags column
+<pre><code class="language-sh">desk machine add gpu-1 10.0.0.5 --tag gpu --tag lab
+desk machine tag gpu-1 cuda
+desk machine untag gpu-1 lab
+desk machine list                       # the Tags column
 </code></pre>
 <p>Every command below takes <code>NAME</code>, <code>--tag TAG</code> (repeatable), or <code>--all</code>.</p>
 <h2 id="running-a-command-on-machines"><a class="header" href="#running-a-command-on-machines">Running a command on machines</a></h2>
-<pre><code class="language-sh">work machine run lab -- uptime
-work machine run --tag gpu -- nvidia-smi --query-gpu=name --format=csv
-work machine run --all --timeout 5000 -- 'systemctl is-active docker'
-work machine run --tag gpu --quiet -- hostname | sort
+<pre><code class="language-sh">desk machine run lab -- uptime
+desk machine run --tag gpu -- nvidia-smi --query-gpu=name --format=csv
+desk machine run --all --timeout 5000 -- 'systemctl is-active docker'
+desk machine run --tag gpu --quiet -- hostname | sort
 </code></pre>
 <p>Everything after <code>--</code> is handed to the remote shell as one string, so quoting is the remote's
 business rather than something that has to survive being split and rejoined here.</p>
@@ -221,9 +221,9 @@ the rest.</p>
 <p><code>BatchMode</code> is forced on: nothing here is attached to a terminal, so a machine that wants a
 passphrase fails and says so instead of quietly waiting on a prompt nobody can see.</p>
 <h2 id="what-a-machine-is"><a class="header" href="#what-a-machine-is">What a machine is</a></h2>
-<pre><code class="language-sh">work machine facts --all              # collect once, then read from cache
-work machine facts --all --refresh    # ask again
-work machine facts lab --json
+<pre><code class="language-sh">desk machine facts --all              # collect once, then read from cache
+desk machine facts --all --refresh    # ask again
+desk machine facts lab --json
 </code></pre>
 <p>One shell script per machine — os, kernel, arch, cpus, memory, disk, uptime — collected in a single
 round trip and kept in the data directory. It is not configuration: nobody edits it, and losing it
@@ -232,10 +232,10 @@ costs one round trip.</p>
  lab      Ubuntu 26.04 LTS  x86_64  24    14Gi / 58Gi  222G / 915G (26%)  up 12 hours
 </code></pre>
 <h2 id="moving-files"><a class="header" href="#moving-files">Moving files</a></h2>
-<pre><code class="language-sh">work machine push ./dist/app lab:/srv/app/          # one or many sources
-work machine push ./config --tag web /etc/myapp/    # the same file to a group
-work machine pull lab:/var/log/app.log ./logs/
-work machine push --dry-run ./big lab:/srv/
+<pre><code class="language-sh">desk machine push ./dist/app lab:/srv/app/          # one or many sources
+desk machine push ./config --tag web /etc/myapp/    # the same file to a group
+desk machine pull lab:/var/log/app.log ./logs/
+desk machine push --dry-run ./big lab:/srv/
 </code></pre>
 <p>rsync over the same SSH options everything else uses, so a transfer shares the ControlMaster socket
 rather than opening a second connection. The remote side is the argument with the colon, which is
@@ -243,31 +243,31 @@ what scp and rsync already taught your fingers.</p>
 <p><code>pull</code> takes exactly one machine: two would write to the same local path, and the second would
 silently win.</p>
 <h2 id="port-forwards-you-can-name"><a class="header" href="#port-forwards-you-can-name">Port forwards you can name</a></h2>
-<pre><code class="language-sh">work machine tunnel add db lab --local 5433:localhost:5432
-work machine tunnel add www lab --remote 8080:localhost:80
-work machine tunnel add proxy lab --dynamic 1080
-work machine tunnel start db
-work machine tunnel list
-work machine tunnel stop db
+<pre><code class="language-sh">desk machine tunnel add db lab --local 5433:localhost:5432
+desk machine tunnel add www lab --remote 8080:localhost:80
+desk machine tunnel add proxy lab --dynamic 1080
+desk machine tunnel start db
+desk machine tunnel list
+desk machine tunnel stop db
 </code></pre>
 <p>A forward is three numbers and a host, typed correctly, every time you want it. Naming one is the
 difference between remembering <code>-L 5433:localhost:5432</code> and typing <code>tunnel start db</code>.</p>
 <p>A tunnel gets its <strong>own</strong> ssh connection rather than the shared multiplexed one. With
-<code>ControlMaster</code> on, the forward is handed to the persistent master and the process work started
+<code>ControlMaster</code> on, the forward is handed to the persistent master and the process desk started
 exits — leaving a working tunnel that <code>list</code> reports as down and <code>stop</code> cannot stop.</p>
 <p><code>--foreground</code> runs it in this terminal instead of the background, for when you want to watch it or
 kill it with ctrl-c.</p>
 <h2 id="an-ssh-config-for-everything-else"><a class="header" href="#an-ssh-config-for-everything-else">An ssh config for everything else</a></h2>
-<pre><code class="language-sh">work machine ssh-config            # print it
-work machine ssh-config lab
-work machine ssh-config --write    # install it
+<pre><code class="language-sh">desk machine ssh-config            # print it
+desk machine ssh-config lab
+desk machine ssh-config --write    # install it
 </code></pre>
-<p><code>--write</code> puts every machine into <code>~/.ssh/work.config</code> and adds one <code>Include work.config</code> line at
+<p><code>--write</code> puts every machine into <code>~/.ssh/desk.config</code> and adds one <code>Include desk.config</code> line at
 the top of <code>~/.ssh/config</code>. After that, <code>ssh lab</code>, <code>scp file lab:/tmp</code>, <code>rsync</code>, and
-<code>git clone lab:/srv/repo.git</code> all work with no work in the way.</p>
-<p>Each machine gets a block for its bare name, pointing at the route work would take, and one per
-interface for reaching a specific route on purpose. The file is work's — it is rewritten whole, so
-change the machine with <code>work machine set</code> rather than editing it. The <code>Include</code> goes first because
+<code>git clone lab:/srv/repo.git</code> all work with no desk in the way.</p>
+<p>Each machine gets a block for its bare name, pointing at the route desk would take, and one per
+interface for reaching a specific route on purpose. The file is desk's — it is rewritten whole, so
+change the machine with <code>desk machine set</code> rather than editing it. The <code>Include</code> goes first because
 ssh takes the first value it sees for each option, so one added at the bottom loses to anything
 above it.</p>
 
