@@ -6,6 +6,8 @@ import ./lua/api
 import ./lua/hostapi
 import ./lua/prelude
 import ./lua/vm
+import ./mesh/types as meshTypes
+export meshTypes
 import ./storage
 import ./types
 
@@ -62,6 +64,7 @@ type
     machines*: seq[Machine]
     projects*: seq[Project]
     syncs*: seq[SyncTarget]
+    meshSync*: DeskMeshConfig
 
 var
   optNoConfig = false
@@ -307,6 +310,25 @@ proc readSyncsFromLua(L: LuaState; deskIdx: cint): seq[SyncTarget] =
     lua_pop(L, 1)
   lua_pop(L, 1)
 
+proc readMeshSyncFromLua(L: LuaState; deskIdx: cint): DeskMeshConfig =
+  result = DeskMeshConfig(
+    timeoutSec: 30,
+    autoTrust: false,
+  )
+  let at = lua_absindex(L, deskIdx)
+  discard lua_getfield(L, at, "sync")
+  if lua_type(L, -1) != LuaTTable:
+    lua_pop(L, 1)
+    return
+  let syncIdx = lua_gettop(L)
+  let tmo = fieldInt(L, syncIdx, "timeout", 30)
+  if tmo > 0:
+    result.timeoutSec = tmo
+  result.trusted = fieldStrSeq(L, syncIdx, "trusted")
+  result.only = fieldStrSeq(L, syncIdx, "only")
+  result.autoTrust = fieldBool(L, syncIdx, "auto_trust", false)
+  lua_pop(L, 1)
+
 proc readAppConfig(L: LuaState; cfg: var AppConfig) =
   discard lua_getglobal(L, "desk")
   if lua_type(L, -1) != LuaTTable:
@@ -380,6 +402,7 @@ proc readAppConfig(L: LuaState; cfg: var AppConfig) =
   cfg.machines = readMachinesFromLua(L, deskIdx)
   cfg.projects = readProjectsFromLua(L, deskIdx)
   cfg.syncs = readSyncsFromLua(L, deskIdx)
+  cfg.meshSync = readMeshSyncFromLua(L, deskIdx)
   lua_pop(L, 1)
 
 proc initSharedVm() =

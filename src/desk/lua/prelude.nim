@@ -99,7 +99,18 @@ function desk.rsync(name, spec)
   desk.syncs[name] = spec
 end
 
-desk.sync = desk.rsync
+desk.sync = {
+  timeout = 30,
+  trusted = {},
+  only = {},
+  auto_trust = false,
+}
+
+setmetatable(desk.sync, {
+  __call = function(_, name, spec)
+    return desk.rsync(name, spec)
+  end,
+})
 
 -- Placeholder tokens, keyed by the token they replace. The value is a string, or a function of the
 -- apply context returning one. Keyed for the same reason templates are: a config can replace what
